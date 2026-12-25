@@ -266,11 +266,11 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 `sensenovaRefreshToken` ja `sensenovaAccessToken` on loetletud kaustas `PROVIDER_SPECIFIC_SECRET_FIELDS` (`src/lib/db/providers/providerSpecificDataSecrets.ts`), seega krüpteeritakse need puhkeolekus ja eemaldatakse pakkuja API vastustest.
 
-**Mis edasi saab** (`open-sse/services/sensenovaQuotaFetcher.ts`):
+**Mis saab edasi** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
 - Kvoodilugeja vahetab `https://signin.sensecore.cn/oauth2/token` värskendusloa konsooli juurdepääsuloa vastu (umbes 3 tundi või `expires_in`, mille konsool tagastab) ja kirjutab pööratud `sensenovaRefreshToken`, `sensenovaAccessToken` ja `sensenovaAccessTokenExpiresAt` tagasi ühendust.
 - Konsool pöörab värskendusluba igal vahetusel ja muudab eelmise kehtetuks, seega ärge salvestage sama luba kahele ühendusele või kahele OmniRoute eksemplarile.
-- Tasakaal tuleb `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage` st; konto vaikekogum on esitatud kahe aknana, `5h` ja `7d`.
+- Tasakaal tuleb `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`-st; konto vaikekogum on esitatud kahe aknana, `5h` ja `7d`.
 
 ---
 
@@ -382,7 +382,7 @@ Kasutusajaloo säilitamine konfigureeritakse UI või `/api/settings/database` an
 
 Vaikimisi säilitatakse kasutusajalugu** 90 päeva** .
 
-Pakkuja kvoodi hetktõmmised pühitakse eraldi, sisseehitatud 90-päevase piiranguga. Salvestatud väärtus asendab selle:** Kvoodi hetktõmmised (päevades)** Andmebaasi seadetes aktsepteeritakse väärtusi 1 kuni 365 ja `retention.quotaSnapshots` API 1 kuni 3650. Kõik sellel armatuurlaua lehel olevad salvestused salvestavad ka väljal näidatud väärtuse.
+Pakkuja kvoodi hetktõmmised pühitakse eraldi, sisseehitatud 90-päevase piiranguga. Salvestatud väärtus asendab selle:** Kvoodi hetktõmmised (päevades)** Andmebaasiseadetes aktsepteeritakse väärtusi 1 kuni 365 ja `retention.quotaSnapshots` API -s 1 kuni 3650. Andmebaasi sätete salvestamine armatuurlauale salvestab ka sellel väljal näidatud väärtuse.
 
 ### Puhastamine
 
@@ -403,7 +403,7 @@ Vanad rekordid puhastab `src/lib/db/cleanup.ts`:
 
 Väga suure liikluse korral kaaluge:
 
-- Säilitusperioodi lühendamine andmebaasi seadete kaudu
+- Säilitusperioodi lühendamine andmebaasi sätete kaudu
 - `aggregated_metrics` kasutamine töötlemata kirjete asemel (ainult analüütika jaoks)
 
 ---

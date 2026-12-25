@@ -266,7 +266,7 @@ For et blødt budget bruges det samme sæt kvalificerede modeller til det først
 
 ## Alle routingstrategier
 
-OmniRoute's combo motor understøtter** 22 rutestrategier** (erklæret i `src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`). Selve Auto Combo-motoren er afsløret under `auto` strategien; de andre er tilgængelige for vedvarende kombinationer.
+OmniRoute's combo motor understøtter** 22 routingstrategier** (erklæret i `src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`). Selve Auto Combo-motoren er afsløret under `auto` strategien; de andre er tilgængelige for vedvarende kombinationer.
 
 | Strategi            | Beskrivelse                                                                                                                                                                                                                                                                                                                                                                           |
 | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -310,14 +310,15 @@ Indstillingen ændrer kun rækkefølgen. Det hæver aldrig klientens `max_tokens
 - En anmodning i OpenAI-format går til et mål i Claude-format med et numerisk tænkende budget. Oversætteren tilføjer dette budget til `max_tokens`, op til målets loft (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` er sat over den ønskede værdi. OmniRoute hæver derefter `max_tokens` til den etage, op til målets loft.
 
-Fire ting begrænser forandringen:
+Fem ting begrænser forandringen:
 
 - Et mål, der er sat til kun at rykke frem ved kvoteopbrug, bevarer sin plads, og ikke senere går målet foran det.
 - I en `weighted` -kombination kommer et mål, hvis skridt har vægt `0` aldrig frem. Det forbliver et tilbagefald.
 - Et mål med et ukendt kontekstvindue passerer aldrig et, der vides at passe.
+- Intet mål flytter sig fra en kontekstgruppe til en anden. Når anmodningen estimeres til at overskride et måls kendte kontekstgrænse, danner tilpasningsmålene med en lagret konteksttilsidesættelse en gruppe, der forbliver foran de kun kataloget, selv uden noget outputrum tilbage. `priority` og `auto` opdeler kun grupperne, når estimatet er over en manuel konteksttilsidesættelse, men ikke mere end fem gange det (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` holder den gemte rækkefølge.
 
-Indstillingen har ingen effekt i `round-robin`, `jev`, `fusion` og `pipeline` kombinationer. Den omorganiserer heller ikke indtastningerne i en kombination, der kører en indlejret kombination med `nestedComboMode: "execute"`; den indlejrede kombination følger sin egen indstilling. I strategier som `cost-optimized`, `least-used` og `random` kører prompt-cache-affinitet senere og kan omorganisere målene igen.
+Indstillingen har ingen effekt i `round-robin`, `jev`, `fusion` og `pipeline` kombinationer. Den omorganiserer heller ikke indtastningerne i en kombination, der kører en indlejret kombination med `nestedComboMode: "execute"`; den indlejrede kombination følger sin egen indstilling. I strategier som `cost-optimized`, `least-used` og `random` kører prompt-cache-affinitet senere og kan omorganisere målene igen. I `context-relay` sker det kun, når klienten sender en `prompt_cache_key`, på øverste niveau eller i `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Separat, hvis `evalRouting` er aktiveret, kan kvalificerede seneste evalueringsresultater omarrangere mål, før kompatibilitetsfilteret kører.
 
@@ -376,7 +377,7 @@ Round-robin er batchet, ikke én anmodning pr. trin:
 - `connectionAwareExpansion` (combo config, derefter indstillinger, standard** falsk** ) udvider hvert trin på udbyderniveau til mål pr. konto før rotation. Gruppe-B-strategier (prioritet, vægtet, round-robin, tilfældig, p2c, mindst brugt, omkostningsoptimeret, lkgp, fill-first, strict-random, kontekstoptimeret, cache-optimeret, kontekst-relæ, fusion, pipeline, jev) bevarer en visning på udbyderniveau, indtil dette er aktiveret. Kombinationseditoren afslører arv / til / fra; inherit bruger den globale standard (fra).
 - Prompt-cache lokalitetsrouting (`promptCacheAffinityEnabled`, standard** ægte** ) omarrangerer fastgjorte forbindelser, så matchende cache-nøgler forbliver på én konto. Det har forrang over round-robin og vægtet rotation på tværs af fastgjorte trin pr. konto. Slå det fra under Indstillinger → Combo standarder, hvis du har brug for streng rotation. Der er ingen per-kombination tilsidesættelse.
 
-For multi-konto rotation på én model, foretrækkes** ét dynamisk kontotrin** (tom `connectionId`, hel pool) med sticky limit `1`, ikke tre pinned `connectionId` s. Fastgjorte trin plus affinitet kollapser på den samme konto, selv mens RR tælleren går videre.
+For multi-konto rotation på én model, foretrækkes** ét dynamisk kontotrin** (tom `connectionId`, hel pool) med sticky limit `1`, ikke tre fastgjorte `connectionId` s. Fastgjorte trin plus affinitet kollapser på den samme konto, selv mens RR tælleren går videre.
 
 ### Begrundelse for tilbageholdelse (opt-in)
 
@@ -385,7 +386,7 @@ Som standard begår en combo et streamingmål i det øjeblik, dens første begiv
 - Den har brug for funktionsflaget `COMBO_REASONING_HOLDBACK_ENABLED` (standard** slukket** ) og `retainReasoningBeforeAnswer: true` i kombinationerne** egen** config. Indstillinger → Combo standarder giver det aldrig.
 - Omfang: en streaming, enkeltvalgs-chatfuldførelsesanmodning med en almindelig teksthistorik (ingen værktøjer, værktøjsresultater eller medier), ingen bundet session eller fastgjort model og sekventiel afsendelse (ingen sikring, intet beskyttet prioritetsmål). Alt andet bevarer dagens adfærd. Den kører inden for per-target first-output-porten, så den har også brug for en per-target timeout over `0`: med timeout deaktiveret anvendes holdback ikke (ræsonnementet strømmer som sædvanligt), og løberen logger en advarsel, der navngiver målet.
 - Mens målet kun sender begrundelser, rollebegivenheder eller kommentarer, afholdes streamen. Det første svar-token, værktøjsopkald, afvisning, afslutningsårsag eller ikke-genkendte ramme begår det, og hver tilbageholdt byte når klienten én gang i rækkefølge. Højst** 64 KiB** afholdes, og målets resterende first-output-budget gælder stadig.
-- Hvis målet skæres, time-out eller overskrider grænsen, mens du ræsonnerer, flytter kombinationen til det næste mål. Det samme sker, når turen lukker på outputgrænsen (`finish_reason` `length` eller en rå `max_tokens`) efter kun at have ræsonneret: intet af det mål når klienten, og når intet senere mål svarer, returnerer kombinationen sin aggregerede `502` fejl. Kun et klip eller timeout efterlader et udkast; overløb og output grænsen aldrig frem en. Udkastet videresendes kun til et mål, hvis udbyder er opført i kombinationens `reasoningCheckpointProviders`, citeret som upålidelige JSON data i en førende systemmeddelelse med legitimationsformede strenge redigeret. Et mål, der ikke er på listen, eller en anmodning, der kunne kalde værktøjer, får den oprindelige krop. Signeret, krypteret eller skjult begrundelse er aldrig en del af et udkast.
+- Hvis målet skæres, time-out eller overskrider grænsen, mens du ræsonnerer, flytter kombinationen til det næste mål. Det samme sker, når turen lukker på outputgrænsen (`finish_reason` `length` eller en rå `max_tokens`) efter kun at have ræsonneret: intet af det mål når klienten, og når intet senere mål svarer, returnerer kombinationen sin aggregerede `502` fejl. Kun et klip eller timeout efterlader et udkast; overløb og output grænsen aldrig frem en. Udkastet videresendes kun til et mål, hvis udbyder er opført i kombinationens `reasoningCheckpointProviders`, citeret som upålidelige JSON data i en førende systemmeddelelse med legitimationsformede strenge redigeret. Et mål, der ikke er angivet, eller en anmodning, der kunne kalde værktøjer, får den oprindelige krop. Signeret, krypteret eller skjult begrundelse er aldrig en del af et udkast.
 - Udkastet lever kun i hukommelsen for anmodningen. Den bliver aldrig logget, og forsendelsen, der videresender den, håndteres som en no-log-anmodning: ingen opkaldslog, pipeline-fangst eller bevaret anmodningsnyttelast beholder den krop, der bærer den (brugstællere og -resultater registreres stadig).
 
 ```json

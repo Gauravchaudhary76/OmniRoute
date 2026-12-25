@@ -765,7 +765,7 @@ Kekunci ini dimasukkan ke dalam `providerSpecificData` sambungan (contohnya mela
 
 - `toolNameMaxLength` (integer, 1–1024) — untuk sambungan serasi format sembang OpenAI yang get laluannya menolak nama alat yang panjang. Nama yang lebih panjang dihantar sebagai alias pendek dan dipulihkan dalam respons. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go dan Muse Code sudah pun menamakan alias lebih daripada 64 aksara tanpa tetapan. Nilai sambungan menggantikan lalai Azure OpenAI / Azure AI Foundry (sambungan Azure di belakang get laluan yang lebih ketat) dan menetapkan had untuk nod serasi tersuai; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go dan Muse Code mengekalkan had pendaftaran mereka dan mengabaikannya.
 - `quotaEndpoint` — titik akhir quota/credits laluan, baca untuk jalur kuota papan pemuka dan penghalaan sedar kuota. Berfungsi pada kedua-dua sambungan serasi OpenAI dan Anthropic; bentuk penuh didokumenkan dalam `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: tetapkannya kepada `"openai-format"` untuk mengekalkan penanda `cache_control` pelanggan dalam permintaan format OpenAI, untuk huluan yang menerimanya seperti proksi yang serasi LiteLLM atau Anthropic. Ia dimatikan secara lalai. Sambungan serasi OpenAI juga mempunyainya dalam papan pemuka, sebagai** Laluan kawalan cache** dalam dialog Tambah dan Edit sambungan. Pilihan itu tidak mencukupi dengan sendirinya. Dengan** Kawalan Cache Pelanggan** pada automatik (lalai), penanda disimpan hanya untuk permintaan Kod Claude, dan hanya apabila sambungan juga menetapkan `cache.supportsPromptCaching` kepada `true`, seperti dalam contoh di bawah. Untuk menyimpannya untuk setiap pelanggan, pilih** Sentiasa Pelihara** sebaliknya. `PUT` menggantikan keseluruhan objek `cache`, jadi hantar kedua-dua kekunci.
+- `cache.cacheControlPassthrough`: tetapkannya kepada `"openai-format"` untuk mengekalkan penanda `cache_control` pelanggan dalam permintaan format OpenAI, untuk huluan yang menerimanya seperti proksi yang serasi LiteLLM atau Anthropic. Ia dimatikan secara lalai. Sambungan serasi OpenAI juga mempunyainya dalam papan pemuka, sebagai** Laluan kawalan cache** dalam dialog Tambah dan Edit sambungan. Pilihan itu tidak mencukupi dengan sendirinya. Dengan** Kawalan Cache Pelanggan** pada automatik (lalai), penanda disimpan hanya untuk permintaan Kod Claude, dan hanya apabila sambungan juga menetapkan `cache.supportsPromptCaching` kepada `true`, seperti dalam contoh di bawah. Untuk mengekalkannya untuk setiap pelanggan, biarkan laluan lalu dihidupkan dan tetapkan** Kawalan Cache Pelanggan** kepada** Sentiasa Pelihara** . `PUT` menggantikan keseluruhan objek `cache`, jadi hantar kedua-dua kekunci.
 
 ```json
 {
@@ -1110,7 +1110,7 @@ Akses melalui** Kos → papan pemuka** .
 | Tab                 | Tujuan                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
 | **Bajet**           | Tetapkan had perbelanjaan setiap kunci API dengan belanjawan daily/weekly/monthly dan penjejakan masa nyata |
-| **penentuan harga** | Lihat dan edit masukan harga model kos — setiap token input/output 1K setiap pembekal                       |
+| **penetapan harga** | Lihat dan edit masukan harga model kos — setiap token input/output 1K setiap pembekal                       |
 
 ```bash
 # API: Set a budget

@@ -153,7 +153,7 @@ For modeller uten prisdata bruker OmniRoute **estimert kostnad** basert på inte
 
 ## Samling av datoperiode
 
-`usageAnalytics.ts` modulen beregner dashbord-widgeter fra rå bruksdata. Den støtter 7 tidsintervaller:
+`usageAnalytics.ts` modulen beregner dashbord-widgets fra rå bruksdata. Den støtter 7 tidsintervaller:
 
 | Spekter  | Vindu                          | Bruk case                    |
 | -------- | ------------------------------ | ---------------------------- |
@@ -163,7 +163,7 @@ For modeller uten prisdata bruker OmniRoute **estimert kostnad** basert på inte
 | `90d`    | Siste 90 dager                 | Kvartalsanalyse              |
 | `ytd`    | Siden 1. januar inneværende år | Årlig budsjettsporing        |
 | `all`    | Hele tiden                     | Levetidsstatistikk           |
-| `custom` | Brukerdefinert start/end       | Revisjon, ad hoc-spørringer  |
+| `custom` | Brukerdefinert start/end       | Revisjon, ad-hoc-spørringer  |
 
 ### Dashboard-widgets beregnet
 
@@ -172,7 +172,7 @@ For enhver datoperiode beregner analyselaget:
 | Widget                    | Beskrivelse                                                   |
 | ------------------------- | ------------------------------------------------------------- |
 | **Sammendragskort**       | Totale forespørsler, total kostnad, total tokens, suksessrate |
-| **Daglig trenddiagram**   | Koster + -tokens per dag, stablet etter modell                |
+| **Daglig trenddiagram**   | Koster + tokens per dag, stablet etter modell                 |
 | **Aktivitetsvarmekart**   | Time-of-day × dag-i-uke rutenett, farge = forespørsler        |
 | **Modellsammenbrudd**     | Sektordiagram over kostnader etter modell                     |
 | **Leverandørsammenbrudd** | Stolpediagram over forespørsler etter leverandør              |
@@ -255,7 +255,7 @@ SenseNova Token Plan-balansen blir bare eksponert av SenseNova konsollen, som av
 
 **Hvilke tilkoblinger:** den innebygde `sensenova` leverandøren, og OpenAI- eller Anthropic-kompatible tilpassede tilkoblinger hvis `providerSpecificData.baseUrl` vert er `token.sensenova.cn` (`open-sse/services/usage/sensenovaTokenPlan.ts`).
 
-**Lagring av token:** det er ikke noe dashbordfelt for det. Skriv den gjennom leverandørforbindelsen API, som krever administrasjonsautorisasjon ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) og slår sammen `providerSpecificData` med nøklene som allerede er lagret:
+**Lagre tokenet:** det er ikke noe dashbordfelt for det. Skriv den gjennom leverandørforbindelsen API, som krever administrasjonsautorisasjon ( [MANAGEMENT-AUTH.md](./MANAGEMENT-AUTH.md) ) og slår sammen `providerSpecificData` med nøklene som allerede er lagret:
 
 ```bash
 curl -X PUT http://localhost:20128/api/providers/<connection-id> \
@@ -268,7 +268,7 @@ curl -X PUT http://localhost:20128/api/providers/<connection-id> \
 
 **Hva skjer videre** (`open-sse/services/sensenovaQuotaFetcher.ts`):
 
-- Kvoteleseren bytter ut oppdateringstokenet ved `https://signin.sensecore.cn/oauth2/token` mot et konsolltilgangstoken (ca. 3 timer, eller `expires_in` -en konsollen returnerer) og skriver de roterte `sensenovaRefreshToken`, `sensenovaAccessToken` og `sensenovaAccessTokenExpiresAt` tilbake til tilkoblingen.
+- Kvoteleseren bytter ut oppdateringstokenet ved `https://signin.sensecore.cn/oauth2/token` med et konsolltilgangstoken (ca. 3 timer, eller `expires_in` -en konsollen returnerer) og skriver de roterte `sensenovaRefreshToken`, `sensenovaAccessToken` og `sensenovaAccessTokenExpiresAt` tilbake til tilkoblingen.
 - Konsollen roterer oppdateringstokenet på hver utveksling og ugyldiggjør den forrige, så ikke lagre det samme tokenet på to tilkoblinger eller to OmniRoute forekomster.
 - Balansen kommer fra `https://platform.sensenova.cn/lite/console/v1/tokenplan/pool-usage`; kontoens standardpool rapporteres som to vinduer, `5h` og `7d`.
 
@@ -282,7 +282,7 @@ OpenAdapter -tilkoblinger viser plankvoten deres** Bruk → leverandørgrenser**
 
 ## REST API
 
-### Liste over bruksposter
+### List opp bruksposter
 
 ```bash
 GET /api/usage?range=7d&limit=100
@@ -342,7 +342,7 @@ Svar:
 }
 ```
 
-### Spørrbruksanalyse
+### Spørrebruksanalyse
 
 Bruksdata er tilgjengelig via dashbordet eller MCP verktøyene, ikke direkte REST eksportendepunkter. Tilgjengelig analyse:
 
@@ -382,7 +382,7 @@ Oppbevaring av brukshistorikk konfigureres via databaseinnstillingene i UI eller
 
 Som standard beholdes brukshistorikk for** 90 dager** .
 
-Øyeblikksbilder av leverandørkvoter sveipes separat, med en innebygd cut-off på 90 dager. En lagret verdi erstatter den:** Kvoteøyeblikksbilder (dager)** i Databaseinnstillinger godtar 1 til 365, og `retention.quotaSnapshots` i API godtar 1 til 3650. Enhver lagring på den dashbordsiden lagrer også verdien som vises i feltet.
+Øyeblikksbilder av leverandørkvoter sveipes separat, med en innebygd cut-off på 90 dager. En lagret verdi erstatter den:** Kvoteøyeblikksbilder (dager)** i Databaseinnstillinger godtar 1 til 365, og `retention.quotaSnapshots` i API godtar 1 til 3650. Lagring av Databaseinnstillinger i dashbordet lagrer også verdien som vises i det feltet.
 
 ### Opprydding
 

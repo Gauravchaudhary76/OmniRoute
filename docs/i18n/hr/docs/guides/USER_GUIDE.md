@@ -764,7 +764,7 @@ Ovi ključevi idu u `providerSpecificData` veze (na primjer putem `PUT /api/prov
 
 - `toolNameMaxLength` (cijeli broj, 1–1024) — za veze kompatibilne sa OpenAI chat formatom čiji pristupnik odbija duga imena alata. Dulja imena šalju se kao kratki aliasi i vraćaju u odgovor. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go i Muse Code već imaju pseudonime preko 64 znaka bez postavke. Vrijednost veze zamjenjuje zadanu vrijednost Azure OpenAI / Azure AI Foundry (Azure veza iza strožeg pristupnika) i postavlja ograničenje za prilagođeni kompatibilni čvor; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go i Muse Code zadržavaju svoje ograničenje registra i ignoriraju ga.
 - `quotaEndpoint` — krajnja točka quota/credits pristupnika, pročitajte za traku kvota nadzorne ploče i usmjeravanje s obzirom na kvote. Radi na OpenAI- i Anthropic-kompatibilnim vezama; puni oblik je dokumentiran u `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: postavite ga na `"openai-format"` da zadržite `cache_control` markere klijenta u zahtjevima OpenAI-formata, za uzlazne kanale koji ih prihvaćaju, kao što su LiteLLM ili Anthropic-kompatibilni proxyji. Isključeno je prema zadanim postavkama. OpenAI-kompatibilne veze također ga imaju na nadzornoj ploči, kao** Prolaz kontrole predmemorije** u dijaloškim okvirima Dodaj i Uredi vezu. Ta opcija sama po sebi nije dovoljna. S** Kontrola predmemorije klijenta** na automatsko (zadano), markeri se čuvaju samo za zahtjeve Claude koda, i samo kada veza također postavlja `cache.supportsPromptCaching` na `true`, kao u primjeru ispod. Kako biste ih sačuvali za svakog klijenta, odaberite** Uvijek čuvaj** umjesto toga. `PUT` zamjenjuje cijeli `cache` objekt, pa pošalji oba ključa.
+- `cache.cacheControlPassthrough`: postavite ga na `"openai-format"` da zadržite `cache_control` markere klijenta u zahtjevima OpenAI-formata, za uzlazne kanale koji ih prihvaćaju, kao što su LiteLLM ili Anthropic-kompatibilni proxyji. Isključeno je prema zadanim postavkama. OpenAI-kompatibilne veze također ga imaju na nadzornoj ploči, kao** Prolaz kontrole predmemorije** u dijaloškim okvirima Dodaj i Uredi vezu. Ta opcija sama po sebi nije dovoljna. S** Kontrola predmemorije klijenta** na automatsko (zadano), markeri se čuvaju samo za zahtjeve Claude koda, i samo kada veza također postavlja `cache.supportsPromptCaching` na `true`, kao u primjeru ispod. Kako biste ih zadržali za svakog klijenta, ostavite uključen prolaz i postavite ga** Kontrola predmemorije klijenta** do** Uvijek čuvaj** . `PUT` zamjenjuje cijeli `cache` objekt, pa pošalji oba ključa.
 
 ```json
 {
@@ -802,7 +802,7 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 Samo zahtjevi poslani izričito dopuštenom peer URL primaju `X-OmniRoute-Peer-Trace` zaglavlje. Gateway odbija ponovljenu instancu ID ili iscrpljeni proračun skoka sa HTTP `508 Loop Detected`; obični uzvodni pružatelji usluga ne primaju ravnopravne metapodatke.
 
-Peer lančano nije replikacija baze podataka ili failover hosta. Svaki gateway čuva neovisno SQLite stanje, predmemorije, brojače stopa i sesije. Za dostupnost active/passive ili active/active koristite provjereni obrnuti proxy ili klijentski failover i nikad ne montirajte jednu SQLite bazu podataka u više pokrenutih OmniRoute instanci.
+Peer lančano nije replikacija baze podataka ili failover hosta. Svaki gateway čuva neovisno SQLite stanje, predmemorije, brojače stopa i sesije. Za dostupnost active/passive ili active/active koristite provjereni obrnuti proxy ili klijentski failover i nikada ne montirajte jednu SQLite bazu podataka u više pokrenutih OmniRoute instanci.
 
 ### Namjenske rute pružatelja usluga
 
@@ -893,14 +893,14 @@ Konfigurirajte putem** Nadzorna ploča → Postavke → Usmjeravanje** . Nadzorn
 
 **Strategije vidljive na nadzornoj ploči (usmjeravanje na razini računa):**
 
-| Strategija                | Opis                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Prvo ispunite**         | Koristi račune po prioritetu — primarni račun obrađuje sve zahtjeve dok ne postane nedostupan             |
-| **Razigravanje**          | Kruži kroz sve račune s podesivim ljepljivim ograničenjem (zadano: 3 poziva po računu)                    |
-| **P2C (Moć dva izbora)**  | Odabire 2 nasumična računa i usmjerava do zdravijeg — uravnotežuje opterećenje sa sviješću o zdravlju     |
-| **Slučajno**              | Nasumično odabire račun za svaki zahtjev koristeći Fisher-Yatesovo miješanje                              |
-| **Najmanje korišteno**    | Usmjerava prema računu s najstarijom `lastUsedAt` vremenskom oznakom, ravnomjerno raspoređujući promet    |
-| **Optimizirani troškovi** | Usmjerava prema računu s najnižom vrijednošću prioriteta, optimizirajući za pružatelje s najnižom cijenom |
+| Strategija                | Opis                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Prvo ispunite**         | Koristi račune po prioritetu — primarni račun obrađuje sve zahtjeve dok ne postane nedostupan          |
+| **Razigravanje**          | Kruži kroz sve račune s podesivim ljepljivim ograničenjem (zadano: 3 poziva po računu)                 |
+| **P2C (Moć dva izbora)**  | Odabire 2 nasumična računa i usmjerava do zdravijeg — uravnotežuje opterećenje sa sviješću o zdravlju  |
+| **Slučajno**              | Nasumično odabire račun za svaki zahtjev koristeći Fisher-Yatesovo miješanje                           |
+| **Najmanje korišteno**    | Usmjerava prema računu s najstarijom `lastUsedAt` vremenskom oznakom, ravnomjerno raspoređujući promet |
+| **Optimizirani troškovi** | Usmjerava do računa s najnižom vrijednošću prioriteta, optimizirajući za pružatelje s najnižom cijenom |
 
 **Napredne kombinirane i automatske strategije** (podesivo po kombinaciji ili putem `auto/*` prefiksa — vidi [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1044,9 +1044,9 @@ OmniRoute implementira otpornost na razini pružatelja usluga s pet komponenti:
 
 4. **Pričekajte hlađenje** — Ako se svaka veza kandidata već hladi, OmniRoute može pričekati najranije hlađenje i automatski ponovno pokušati isti zahtjev klijenta.
 
-5. **Automatsko otkrivanje ograničenja brzine** — Kada uzlazni pružatelji vrate eksplicitne prozore čekanja, ti savjeti nadjačavaju hlađenje lokalne veze kada je postavka omogućena.
+5. **Automatsko otkrivanje ograničenja brzine** — Kada pružatelji uzvodnih usluga vrate eksplicitne prozore čekanja, ti savjeti nadjačavaju hlađenje lokalne veze kada je postavka omogućena.
 
-**Stručni savjet:** Koristite** Zdravlje** stranicu za pregled i resetiranje prekidača pružatelja usluga uživo nakon prekida. Stranica Resilience mijenja samo konfiguraciju.
+**Stručni savjet:** Koristite** Zdravlje** stranica za pregled i resetiranje prekidača pružatelja usluga uživo nakon prekida. Stranica Resilience mijenja samo konfiguraciju.
 
 ---
 
@@ -1074,7 +1074,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Validacija uvoza:** Uvezenoj se datoteci provjerava integritet (SQLite pragma check), potrebne tablice (`provider_connections`, `provider_nodes`, `combos`, `api_keys`) i veličina (maksimalno 100 MB).
 
-**Ključevi API sustava:** oba preuzimanja izostavljaju tajnu API ključeva u vlasništvu sustava (ključevi koje značajka poslužitelja stvara i koristi samo unutar poslužitelja). Datoteka `.sqlite` i arhiva umjesto toga drže oznaku koja nije tajna, pa se nakon uvoza preuzete datoteke ti ključevi više ne mogu koristiti (`required_api_key_unavailable`), a značajka koja ih posjeduje mora vezati novi ključ. Vraćanje sigurnosne kopije poslužitelja prema ID-u (`POST /api/db-backups`) ih zadržava. Obični API ključevi izvoze se kao i prije.
+**Ključevi API sustava:** oba preuzimanja izostavljaju tajnu API ključeva u vlasništvu sustava (ključevi koje značajka poslužitelja stvara i koristi samo unutar poslužitelja). Datoteka `.sqlite` i arhiva umjesto toga drže oznaku koja nije tajna, pa se nakon uvoza preuzete datoteke ti ključevi više ne mogu koristiti (`required_api_key_unavailable`), a značajka koja ih posjeduje mora vezati novi ključ. Vraćanje sigurnosne kopije poslužitelja prema id-u (`POST /api/db-backups`) ih zadržava. Obični API ključevi izvoze se kao i prije.
 
 **Slučajevi upotrebe:**
 
@@ -1086,7 +1086,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 ### Nadzorna ploča postavki
 
-Stranica postavki organizirana je u** 7 kartica** za jednostavnu navigaciju:
+Stranica s postavkama organizirana je u** 7 kartica** za jednostavnu navigaciju:
 
 | Tab              | Sadržaj                                                                                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1201,7 +1201,7 @@ Pristup putem** Nadzorna ploča → Zdravlje** . Pregled stanja sustava u stvarn
 
 | Kartica                        | Što pokazuje                                                                |
 | ------------------------------ | --------------------------------------------------------------------------- |
-| **Status sustava**             | Vrijeme rada, verzija, upotreba memorije, direktorij podataka               |
+| **Status sustava**             | Vrijeme rada, verzija, korištenje memorije, direktorij podataka             |
 | **Zdravlje pružatelja usluga** | Stanje izvođenja prekidača globalnog dobavljača                             |
 | **Ograničenja stope**          | Hlađenja aktivne veze po računu s preostalim vremenom                       |
 | **Aktivna zaključavanja**      | Aktivna zaključavanja i privremena isključenja na temelju modela            |

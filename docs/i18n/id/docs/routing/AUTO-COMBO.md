@@ -310,14 +310,15 @@ Opsi ini hanya mengubah urutan. Itu tidak pernah menaikkan `max_tokens` klien, j
 - Permintaan format OpenAI ditujukan ke target format Claude dengan anggaran pemikiran numerik. Penerjemah menambahkan anggaran tersebut ke `max_tokens`, hingga batas atas target (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` diatur di atas nilai yang diminta. OmniRoute kemudian menaikkan `max_tokens` ke lantai itu, hingga ke langit-langit target.
 
-Empat hal membatasi perubahan:
+Lima hal membatasi perubahan:
 
 - Target yang ditetapkan untuk maju hanya jika kuota sudah habis akan tetap bertahan, dan tidak ada target berikutnya yang bergerak lebih maju darinya.
 - Dalam kombo `weighted`, target yang langkahnya berbobot `0` tidak pernah bergerak maju. Itu tetap merupakan cadangan.
 - Target dengan jendela konteks yang tidak diketahui tidak pernah melewati jendela yang diketahui cocok.
+- Tidak ada target yang berpindah dari satu kelompok konteks ke kelompok konteks lainnya. Ketika permintaan diperkirakan melampaui batas konteks target yang diketahui, target yang sesuai dengan penggantian konteks tersimpan akan membentuk grup yang berada di depan grup yang hanya ada di katalog, bahkan tanpa ruang keluaran tersisa. `priority` dan `auto` membagi grup hanya ketika perkiraan berada di atas penggantian konteks manual tetapi tidak lebih dari lima kali lipatnya (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` menyimpan pesanan yang disimpan.
 
-Opsi ini tidak berpengaruh pada kombo `round-robin`, `jev`, `fusion` dan `pipeline`. Itu juga tidak menyusun ulang entri kombo yang menjalankan kombo bersarang dengan `nestedComboMode: "execute"`; kombo bersarang mengikuti pengaturannya sendiri. Dalam strategi seperti `cost-optimized`, `least-used` dan `random`, afinitas prompt-cache dijalankan kemudian dan dapat menyusun ulang target lagi.
+Opsi ini tidak berpengaruh pada kombo `round-robin`, `jev`, `fusion` dan `pipeline`. Itu juga tidak menyusun ulang entri kombo yang menjalankan kombo bersarang dengan `nestedComboMode: "execute"`; kombo bersarang mengikuti pengaturannya sendiri. Dalam strategi seperti `cost-optimized`, `least-used` dan `random`, afinitas prompt-cache dijalankan kemudian dan dapat menyusun ulang target lagi. Di `context-relay` itu terjadi hanya ketika klien mengirim `prompt_cache_key`, di tingkat atas atau di `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Secara terpisah, jika `evalRouting` diaktifkan, hasil evaluasi terkini yang memenuhi syarat dapat menyusun ulang target sebelum filter kompatibilitas dijalankan.
 

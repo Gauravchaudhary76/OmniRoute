@@ -372,14 +372,15 @@ Variant faqat tartibni o'zgartiradi. U hech qachon mijozning `max_tokens` ko'tar
 - OpenAI formatidagi so'rov raqamli fikrlash byudjeti bilan Klod formatidagi maqsadga o'tadi. Tarjimon o'sha byudjetni `max_tokens` ga, maqsadning shiftiga (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`) qo'shadi.
 - `OMNIROUTE_REASONING_MIN_BUDGET` so'ralgan qiymatdan yuqoriga o'rnatiladi. OmniRoute keyin `max_tokens` o'sha qavatga, nishonning shiftiga ko'taradi.
 
-To'rt narsa o'zgarishni cheklaydi:
+Besh narsa o'zgarishni cheklaydi:
 
-- Faqat kvotalar tugashi bilan oldinga siljish uchun belgilangan maqsad o'z o'rnini saqlab qoladi va undan keyingi hech qanday maqsad oldinga siljimaydi.
+- Faqat kvotalar tugashi bilan oldinga siljish uchun qo'yilgan maqsad o'z o'rnini saqlab qoladi va hech qanday keyingi maqsad undan oldinga siljimaydi.
 - `weighted` kombinatsiyasida qadami og'irligi `0` bo'lgan nishon hech qachon oldinga siljimaydi. Bu zaxira bo'lib qoladi.
 - Noma'lum kontekst oynasiga ega bo'lgan maqsad hech qachon mos kelishi ma'lum bo'lgan oynadan o'tmaydi.
+- Hech qanday maqsad bir kontekst guruhidan boshqasiga o'tmaydi. Agar so‘rov maqsadning ma’lum kontekst chegarasidan oshib ketgan bo‘lsa, saqlangan kontekstni bekor qilish bilan mos keladigan maqsadlar, hatto chiqish xonasi qolmasa ham, faqat katalogdagilardan oldinda turadigan guruhni tashkil qiladi. `priority` va `auto` guruhlarni faqat taxmin qo‘lda kontekst bekor qilishdan yuqori bo‘lsa, lekin undan besh baravar ko‘p bo‘lmagan (`open-sse/services/combo/comboStructure.ts`) bo‘lganda ajratadi.
 - `outputLimitAdvisory: true` saqlangan tartibni saqlaydi.
 
-Variant `round-robin`, `jev`, `fusion` va `pipeline` kombinatsiyalarida ta'sir qilmaydi. Bundan tashqari, `nestedComboMode: "execute"` bilan ichki o'rnatilgan kombinatsiyani ishga tushiradigan kombinatsiya yozuvlarini qayta tartiblamaydi; o'rnatilgan kombinatsiya o'z sozlamalariga amal qiladi. `cost-optimized`, `least-used` va `random` kabi strategiyalarda tezkor keshga yaqinlik keyinroq ishlaydi va maqsadlarni qayta tartiblashi mumkin.
+Variant `round-robin`, `jev`, `fusion` va `pipeline` kombinatsiyalarida ta'sir qilmaydi. Bundan tashqari, `nestedComboMode: "execute"` bilan ichki o'rnatilgan kombinatsiyani ishga tushiradigan kombinatsiya yozuvlarini qayta tartiblamaydi; o'rnatilgan kombinatsiya o'z sozlamalariga amal qiladi. `cost-optimized`, `least-used` va `random` kabi strategiyalarda tezkor keshga yaqinlik keyinroq ishlaydi va maqsadlarni qayta tartiblashi mumkin. `context-relay` da bu faqat mijoz `prompt_cache_key`, yuqori darajada yoki `metadata` (`open-sse/services/combo/targetResolution.ts`) da yuborganda sodir bo'ladi.
 
 Alohida, agar `evalRouting` yoqilgan bo'lsa, mos keladigan so'nggi baholash natijalari moslik filtri ishga tushishidan oldin maqsadlarni qayta tartiblashi mumkin.
 
@@ -392,7 +393,7 @@ Tartibdagi o'zgarishlarni o'rganayotganda, saqlangan ro'yxat bilan haqiqiy so'ro
 - Har bir so'rov chiziladi** bitta** `weight / totalWeight` ehtimolli qadam; qolgan qadamlar ushbu so'rov uchun zaxira zanjir sifatida kamayib borayotgan vazn bo'yicha tartiblanadi.
 - Og'irligi `0` (yoki etishmayotgan) bo'lgan qadam** hech qachon chizilmagan** har qanday boshqa qadamning og'irligi > 0 — bo'lsa-da, u faqat chizilgan qadam muvaffaqiyatsizlikka uchraganidan keyin zaxira sifatida xizmat qilishi mumkin. Faqat qachon** hammasi** og'irliklar 0 bo'lsa, tanlov bir xil bo'ladi.
 - Maqsadlari mavjud bo'lmagan — provayderi avtomatik to'xtatuvchisi `OPEN`, ulanishning sovishi, model blokirovkasi — bo'lgan qadamlar bu sodir bo'lishidan oldin o'yindan o'chiriladi (`open-sse/services/combo/targetResolution.ts`), shuning uchun bitta sog'lom qadam har bir so'rovni vaqtincha yutib yuborishi mumkin.
-- `stickyWeightedLimit` (kombo konfiguratsiya, standart `1` = o'chirilgan) qayta chizishdan oldin shuncha ketma-ket muvaffaqiyatlar uchun chizilgan qadamni aniqlaydi.
+- `stickyWeightedLimit` (kombo konfiguratsiya, sukut bo'yicha `1` = o'chirilgan) qayta chizishdan oldin ko'plab ketma-ket muvaffaqiyatlar uchun chizilgan qadamni belgilaydi.
 
 Qattiq aylanish uchun `round-robin` foydalaning; `weighted` bo'yicha teng og'irliklar statistik — emas, balki qat'iy — balansini beradi.
 
@@ -400,7 +401,7 @@ Qattiq aylanish uchun `round-robin` foydalaning; `weighted` bo'yicha teng og'irl
 
 Kamida ikkita modelga ega `pipeline` kombinatsiyasi `config.agenticOrchestration.enabled` bilan planner/executor marshrutlashni tanlashi mumkin. Birinchi maqsad rejalashtirish va yakuniy javoblarga ega; ikkinchi maqsad mijozga tegishli vosita qo'ng'iroqlarini chiqaradi. OmniRoute so'rov protokolidan asbob-natija davomini aniqlaydi, rejalashtiruvchidan boshqa vosita bosqichi kerakmi yoki yo'qligini so'raydi va dinamik ravishda ijrochi yoki rejalashtiruvchini mijoz oldida turgan yakuniy bosqichga aylantiradi.
 
-Ixtiyoriy `config.agenticOrchestration.contextCompaction` har bir rejalashtiruvchi yoki ijrochi jo‘natmasidan oldin alohida foydali yuk byudjetini qo‘llaydi. Uni aniq yoqing:
+Ixtiyoriy `config.agenticOrchestration.contextCompaction` har bir rejalashtiruvchi yoki ijrochi jo'natmasidan oldin alohida foydali yuk byudjetini qo'llaydi. Uni aniq yoqing:
 
 ```json
 {
@@ -447,7 +448,7 @@ Odatiy bo'lib, kombinatsiya birinchi hodisasi mulohaza yuritgan paytda oqim maqs
 - Unga `COMBO_REASONING_HOLDBACK_ENABLED` belgisi kerak (standart** o'chirilgan** ) va kombinatsiyadagi `retainReasoningBeforeAnswer: true`** o'z** konfiguratsiya. Sozlamalar → Combo standart sozlamalari hech qachon ruxsat bermaydi.
 - Qamrov: oddiy matnli tarixga ega (asboblar, asboblar natijalari yoki media), bog'langan sessiya yoki mahkamlangan model va ketma-ket jo'natish (xedjlash, himoyalangan ustuvor maqsad yo'q) bilan oqimli, bitta tanlovli Chatni yakunlash so'rovi. Boshqa har qanday narsa bugungi xatti-harakatni saqlaydi. U har bir maqsad uchun birinchi chiqish eshigi ichida ishlaydi, shuning uchun u `0` yuqori bo'lgan har bir maqsad uchun taym-autni ham talab qiladi: vaqt tugashi o'chirilgan bo'lsa, ushlab turish qo'llanilmaydi (mulohazalar odatdagidek davom etadi) va yuguruvchi nishonni nomlaydigan ogohlantirishni qayd qiladi.
 - Maqsad faqat fikrlash, rol voqealari yoki sharhlarni yuborsa-da, oqim ushlab turiladi. Birinchi javob belgisi, asbob chaqiruvi, rad etish, tugatish sababi yoki noma'lum kadrlar buni amalga oshiradi va har bir ushlab turilgan bayt mijozga bir marta, tartibda yetib boradi. Ko'pi bilan** 64 KiB** ushlab turiladi va maqsadning qolgan birinchi mahsulot byudjeti hali ham amal qiladi.
-- Agar maqsad kesilgan bo'lsa, mulohaza yuritayotganda vaqt tugasa yoki chegaradan oshib ketsa, kombinatsiya keyingi nishonga o'tadi. Xuddi shunday holat faqat mulohaza yuritilgandan keyin chiqish chegarasida (`finish_reason` `length` yoki xom `max_tokens`) yopilganda sodir bo'ladi: bu maqsadning hech biri mijozga etib bormaydi va keyinroq hech qanday maqsad javob bermasa, kombinatsiya yig'ilgan `502` xatosini qaytaradi. Faqat kesish yoki vaqt tugashi qoralama qoldiradi; toshib ketish va chiqish chegarasi hech qachon oldinga siljimaydi. Qoralama faqat provayderi kombinatsiyaning `reasoningCheckpointProviders` roʻyxatida koʻrsatilgan, yetakchi tizim xabarida ishonchsiz JSON maʼlumotlari sifatida koʻrsatilgan, hisob maʼlumotlari shaklidagi satrlar tahrirlangan maqsadga yoʻnaltiriladi. Ro'yxatda bo'lmagan maqsad yoki asboblarni chaqirishi mumkin bo'lgan so'rov asl korpusni oladi. Imzolangan, shifrlangan yoki yashirin fikrlash hech qachon qoralamaning bir qismi emas.
+- Agar maqsad kesilgan bo'lsa, mulohaza yuritayotganda vaqt tugasa yoki chegaradan oshib ketsa, kombinatsiya keyingi nishonga o'tadi. Xuddi shunday holat faqat mulohaza yuritilgandan keyin chiqish chegarasida (`finish_reason` `length` yoki xom `max_tokens`) yopilganda sodir bo'ladi: bu maqsadning hech biri mijozga etib bormaydi va keyinroq hech qanday maqsad javob bermasa, kombinatsiya yig'ilgan `502` xatosini qaytaradi. Qoralamani faqat kesish yoki vaqt tugashi qoldiradi; toshib ketish va chiqish chegarasi hech qachon oldinga siljimaydi. Qoralama faqat provayderi kombinatsiyaning `reasoningCheckpointProviders` roʻyxatida koʻrsatilgan, yetakchi tizim xabarida ishonchsiz JSON maʼlumotlari sifatida koʻrsatilgan, hisob maʼlumotlari shaklidagi satrlar tahrirlangan maqsadga yoʻnaltiriladi. Ro'yxatda bo'lmagan maqsad yoki asboblarni chaqirishi mumkin bo'lgan so'rov asl korpusni oladi. Imzolangan, shifrlangan yoki yashirin fikrlash hech qachon qoralamaning bir qismi emas.
 - Qoralama faqat so'rov uchun xotirada qoladi. U hech qachon ro'yxatga olinmaydi va uni jo'natgan jo'natma jurnalisiz so'rov kabi bajariladi: hech qanday qo'ng'iroqlar jurnali, quvur liniyasini ushlash yoki saqlanib qolgan so'rov yuki uni tashuvchi organni saqlamaydi (foydalanish hisoblagichlari va natijalari hali ham qayd etiladi).
 
 ```json

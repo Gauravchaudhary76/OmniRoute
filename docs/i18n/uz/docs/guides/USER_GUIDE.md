@@ -772,7 +772,7 @@ Bu kalitlar ulanishning `providerSpecificData` ga kiradi (masalan, `PUT /api/pro
 
 - `toolNameMaxLength` (integer, 1–1024) — shlyuzi uzun asbob nomlarini rad etadigan OpenAI chat formatiga mos ulanishlar uchun. Uzunroq nomlar qisqa taxalluslar sifatida yuboriladi va javobda tiklanadi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go va Muse Code allaqachon sozlamasiz 64 ta belgidan ortiq taxallus nomlarini olgan. Ulanish qiymati Azure OpenAI / Azure AI Foundry sukut bo‘yicha (qattiqroq shlyuz ortidagi Azure ulanishi) o‘rnini bosadi va moslashtirilgan mos tugun uchun cheklovni o‘rnatadi; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go va Muse Code registr limitini saqlab qoladi va uni e'tiborsiz qoldiradi.
 - `quotaEndpoint` — shlyuzning quota/credits so‘nggi nuqtasi, asboblar panelidagi kvotalar chizig‘i va kvotadan xabardor marshrutlash uchun o‘qing. OpenAI va antropik mos keladigan ulanishlarda ishlaydi; to'liq shakl `open-sse/services/usage/openaiCompatible.ts` hujjatlashtirilgan.
-- `cache.cacheControlPassthrough`: mijoz `cache_control` markerlarini LiteLLM yoki antropik proksi-serverlar kabi qabul qiluvchi yuqori oqimlar uchun OpenAI formatidagi so‘rovlarda saqlash uchun uni `"openai-format"` ga sozlang. U sukut bo'yicha o'chirilgan. OpenAI-mos ulanishlar, shuningdek, asboblar panelida mavjud** Keshni boshqarish o'tish yo'li** ulanishni qo'shish va tahrirlash dialog oynalarida. Bu variant o'z-o'zidan etarli emas. Bilan** Mijoz keshini boshqarish** avtomatik rejimda (standart) markerlar faqat Claude Code so'rovlari uchun saqlanadi va faqat ulanish `cache.supportsPromptCaching` `true` ga o'rnatganda, quyidagi misolda bo'lgani kabi. Ularni har bir mijoz uchun saqlash uchun tanlang** Har doim saqlang** o'rniga. `PUT` butun `cache` ob'ektini almashtiradi, shuning uchun ikkala kalitni ham yuboring.
+- `cache.cacheControlPassthrough`: mijoz `cache_control` markerlarini LiteLLM yoki antropik proksi-serverlar kabi qabul qiluvchi yuqori oqimlar uchun OpenAI formatidagi so‘rovlarda saqlash uchun uni `"openai-format"` ga sozlang. U sukut bo'yicha o'chirilgan. OpenAI-mos ulanishlar, shuningdek, asboblar panelida mavjud** Keshni boshqarish o'tish yo'li** ulanishni qo'shish va tahrirlash dialog oynalarida. Bu variant o'z-o'zidan etarli emas. Bilan** Mijoz keshini boshqarish** avtomatik rejimda (standart) markerlar faqat Claude Code so'rovlari uchun saqlanadi va faqat ulanish `cache.supportsPromptCaching` `true` ga o'rnatganda, quyidagi misolda bo'lgani kabi. Ularni har bir mijoz uchun saqlash uchun o'tish yo'lini ochiq qoldiring va sozlang** Mijoz keshini boshqarish** uchun** Har doim saqlang** . `PUT` butun `cache` ob'ektini almashtiradi, shuning uchun ikkala kalitni ham yuboring.
 
 ```json
 {
@@ -919,7 +919,7 @@ orqali sozlang** Boshqaruv paneli → sozlamalari → Routing** . Boshqaruv pane
 - `p2c` (ikki tanlov kuchi)
 - `least-used` va `cost-optimized`
 - barcha nomzodlar bo'yicha `auto` — ballga asoslangan
-- `lkgp` (Oxirgi ma'lum bo'lgan yaxshi provayder) — so'nggi muvaffaqiyatli provayderga bog'laydi, keyin esa qoidalarga qaytadi
+- `lkgp` (Oxirgi ma'lum bo'lgan yaxshi provayder) — oxirgi muvaffaqiyatli provayderga bog'laydi, keyin esa qoidalarga qaytadi
 - `context-optimized` — avval eng katta ma'lum kontekst oynasiga ega modelni sinab ko'radi
 - `context-relay` — ustuvor tartibi va suhbat boshqa hisobga o'tganda topshirish xulosasi
 
@@ -965,13 +965,13 @@ Chain: production-fallback
 
 ### Umumiy provayder kombinatsiyalari va marshrutlash naqshlari
 
-OmniRoute da bir nechta provayderlarni birlashtirish va ular o'rtasida marshrutlash uchun namuna namunalari:
+OmniRoute da bir nechta provayderlarni birlashtirish va ular o'rtasida marshrutlash uchun misol namunalari:
 
 #### 1. Kodlash agenti kombinatsiyasi: Cost/Speed Fallback bilan yuqori darajadagi fikrlash
 
 Kodlash agentlari uchun ideal (OpenCode, Claude Code, Cursor, Cline). Dastlab chegaraviy fikrlash modellariga yo'nalishlar, kvotalar tugashi yoki xatolar bo'yicha tez kodlash modellariga qaytish.
 
-- **Boshqaruv paneli** : Combos → Yangi Combo → Nomi: `agent-coding` → Strategiya: `Priority`
+- **Boshqaruv paneli** : Combos → New Combo → Nomi: `agent-coding` → Strategiya: `Priority`
 - **Modellar** :
   1. `claude/claude-sonnet-4-6` (Birlamchi kodlash agenti)
   2. `openai/gpt-4o` (Ikkinchi darajali yuqori quvvatli zaxira)
@@ -1012,7 +1012,7 @@ omniroute combo create free-stack \
 
 #### 3. Multimodal / Vision & Text Pipeline
 
-Tasvirni tushunish va kod yaratishni o'z ichiga olgan ish oqimlari uchun yuqori tezlikda matn yaratish bilan maxsus ko'rish modellarini ulash.
+Tasvirni tushunish va kod ishlab chiqarishni o'z ichiga olgan ish oqimlari uchun yuqori tezlikda matn yaratish bilan maxsus ko'rish modellarini ulash.
 
 - **Naqsh** : Birinchi boʻlib koʻrish qobiliyatiga ega modellar roʻyxatini koʻrsatadigan `Priority` kombinatsiyasi va oxirgi oʻrinda yuqori oʻtkazuvchanlik text/code modeli.
 - **Modellar** :
@@ -1033,7 +1033,7 @@ OmniRoute besh komponentdan iborat provayder darajasidagi chidamlilikni amalga o
    - **So'rovlar orasidagi minimal vaqt** — So'rovlar orasidagi millisekundlardagi minimal bo'shliq
    - **Bir vaqtning o'zida maksimal so'rovlar** — Bir hisob uchun bir vaqtning o'zida maksimal so'rovlar
 
-2. **Ulanishni sovutish** — Qayta urinib ko‘rish mumkin bo‘lgan nosozliklardan so‘ng bitta ulanish uchun har bir autent turi konfiguratsiyasi:
+2. **Ulanishni sovutish** — Qayta urinib ko'rish mumkin bo'lgan nosozliklardan so'ng bitta ulanish uchun autentlik turidagi konfiguratsiya:
    - **Asosiy sovutish** — Qayta urinish mumkin bo'lgan yuqori oqimdagi nosozliklar uchun standart sovutish oynasi
    - **Upstream qayta urinish boʻyicha maslahatlardan foydalaning** — nufuzli `Retry-After` hurmat qiladi yoki taqdim etilganda maslahatlarni qayta o‘rnatadi
    - **Maksimal orqaga qaytish qadamlari** — Takroriy nosozliklar uchun maksimal eksponensial zaxira darajasi
@@ -1195,11 +1195,11 @@ Har bir kombinatsiya balansini sozlang** Boshqaruv paneli → Combos → Create/
 | **Eng kam ishlatilgan**          | Eng soʻnggi soʻrovlari boʻlgan modelga marshrutlar (kombo koʻrsatkichlardan foydalanadi) |
 | **Narxlari optimallashtirilgan** | Eng arzon modelga marshrutlar (narxlar jadvalidan foydalanadi)                           |
 
-Global birlashtirilgan standart sozlamalarni o'rnatish mumkin** Boshqaruv paneli → sozlamalari → Routing → Combo Standart** . Kombo maqsadli vaqt tugashlari sukut bo'yicha joriy so'rovni kutish vaqtini meros qilib oladi. Foydalanish** Maqsadli vaqt tugashi (sekundlar)** Kombo sukut bo'yicha yoki individual kombinatda faqat qisqaroq maqsadli chegara tezroq qaytishni boshlashi kerak bo'lganda.
+Global birlashtirilgan standart sozlamalarni o'rnatish mumkin** Boshqaruv paneli → sozlamalari → Marshrutlash → Combo Standart sozlamalar** . Kombo maqsadli vaqt tugashlari sukut bo'yicha joriy so'rovni kutish vaqtini meros qilib oladi. Foydalanish** Maqsadli vaqt tugashi (sekundlar)** Kombo standartlarida yoki individual kombinatsiyada faqat har bir maqsad uchun qisqaroq chegara tezroq qaytishni boshlashi kerak.
 
 Nol kechikishli kombinatsiyalangan optimallashtirishlar qo'shiladi. Ketish** Nol kechikish optimallashtirish** bu kechikish funksiyalarining zaxira maqsadlarga erishish, TTFT tarixiga asoslangan maqsadlarni o‘tkazib yuborish yoki zaxira so‘rovlarini siqishni oldini olish uchun o‘chirib qo‘yilgan; routing/request yoqish sozlangan xedjlash, bashoratli TTFT oʻtkazib yuborish va proaktiv qayta siqish imkonini beradi.
 
-Oʻchirish** Fikrlash tokeni buferi** yuqori oqim provayderlari qattiq `max_tokens` / `maxOutputTokens` chegaralarini talab qilganda. Yoqilganda, kombinatsiyalangan marshrutlash faqat ma'lum chiqish qopqog'i bo'lgan modellar uchun mantiqiy model bo'sh joyini qo'shadi va xavfsiz buferlangan qiymat ushbu chegaradan oshib ketganda mijoz token chegarasini o'zgarishsiz qoldiradi. Agar mijoz chegarasi allaqachon ma'lum chegaradan yuqori bo'lsa, OmniRoute yuqori oqim so'rovini yuborishdan oldin uni o'sha chegaraga qisqartiradi.
+Oʻchirish** Fikrlash tokeni buferi** yuqori oqim provayderlari qattiq `max_tokens` / `maxOutputTokens` chegaralarini talab qilganda. Yoqilganda, kombinatsiyalangan marshrutlash faqat ma'lum chiqish qopqog'i bo'lgan modellar uchun mantiqiy model bo'sh joyini qo'shadi va xavfsiz buferlangan qiymat ushbu chegaradan oshib ketganda mijoz token chegarasini o'zgarishsiz qoldiradi. Agar mijoz chegarasi allaqachon ma'lum bo'lgan chegaradan yuqori bo'lsa, OmniRoute yuqori oqim so'rovini yuborishdan oldin uni o'sha chegaraga qisqartiradi.
 
 ---
 

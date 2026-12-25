@@ -305,19 +305,20 @@ Beispielsweise kann eine kurze Anfrage die gespeicherte Reihenfolge beibehalten,
 
 Die standardmäßig deaktivierte Kombinationsoption `demoteZeroOutputHeadroom` ermöglicht, dass die angeforderte Ausgabe auch die Reihenfolge ändert. Wenn diese Option aktiviert ist und eine Anfrage nach einer Begründung fragt und die bekannte Ausgabeobergrenze eines Argumentationsziels gleich `max_tokens` ist, werden die späteren Ziele mit einer bekannten größeren Obergrenze zuvor ausprobiert, da die Argumentation das gesamte Budget verwenden kann, bevor die Antwort beginnt. Schalten Sie es in den erweiterten Einstellungen des Combos ein („Probieren Sie zuerst Modelle mit mehr Ausgaberaum aus“) oder stellen Sie es im `config` des Combos ein. Die globale Kombination ist standardmäßig voreingestellt und wird vom Anbieter überschrieben.
 
-Die Option ändert nur die Reihenfolge. Es erhöht nie den `max_tokens` des Clients, sondern sendet von selbst denselben Wert mit der größeren Obergrenze (`open-sse/services/reasoningTokenBuffer.ts`) an das Ziel. Die größere Decke wird in zwei Fällen verwendet:
+Die Option ändert lediglich die Reihenfolge. Es erhöht nie den `max_tokens` des Clients, sondern sendet von selbst denselben Wert mit der größeren Obergrenze (`open-sse/services/reasoningTokenBuffer.ts`) an das Ziel. Die größere Decke wird in zwei Fällen verwendet:
 
 - Eine Anfrage im OpenAI-Format geht an ein Ziel im Claude-Format mit einem Budget für numerisches Denken. Der Übersetzer addiert dieses Budget zu `max_tokens` bis zur Obergrenze des Ziels (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` ist über dem angeforderten Wert eingestellt. OmniRoute erhöht dann `max_tokens` auf diesen Boden, bis zur Obergrenze des Ziels.
 
-Vier Dinge begrenzen die Änderung:
+Fünf Dinge begrenzen die Veränderung:
 
 - Ein Ziel, das so eingestellt ist, dass es nur bei Erschöpfung der Quote vorrückt, behält seinen Platz und kein späteres Ziel bewegt sich vor ihm vorbei.
 - Bei einer `weighted` Combo bewegt sich ein Ziel, dessen Schritt das Gewicht `0` hat, niemals vorwärts. Es bleibt ein Rückfall.
 - Ein Ziel mit einem unbekannten Kontextfenster passiert nie eines, von dem bekannt ist, dass es passt.
+- Kein Ziel wechselt von einer Kontextgruppe in eine andere. Wenn geschätzt wird, dass die Anforderung das bekannte Kontextlimit eines Ziels überschreitet, bilden die passenden Ziele mit einer gespeicherten Kontextüberschreibung eine Gruppe, die den Nur-Katalog-Zielen voraus ist, auch wenn kein Ausgaberaum mehr übrig ist. `priority` und `auto` teilen die Gruppen nur auf, wenn die Schätzung über einer manuellen Kontextüberschreibung liegt, jedoch nicht mehr als das Fünffache davon (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` behält die gespeicherte Reihenfolge bei.
 
-Die Option hat keine Auswirkung auf die Kombinationen `round-robin`, `jev`, `fusion` und `pipeline`. Außerdem werden die Einträge einer Combo, die eine verschachtelte Combo mit `nestedComboMode: "execute"` ausführt, nicht neu angeordnet; Die verschachtelte Kombination folgt ihrer eigenen Einstellung. Bei Strategien wie `cost-optimized`, `least-used` und `random` wird die Prompt-Cache-Affinität später ausgeführt und kann die Ziele erneut neu anordnen.
+Die Option hat keine Auswirkung auf die Kombinationen `round-robin`, `jev`, `fusion` und `pipeline`. Außerdem werden die Einträge einer Combo, die eine verschachtelte Combo mit `nestedComboMode: "execute"` ausführt, nicht neu angeordnet; Die verschachtelte Kombination folgt ihrer eigenen Einstellung. Bei Strategien wie `cost-optimized`, `least-used` und `random` wird die Prompt-Cache-Affinität später ausgeführt und kann die Ziele erneut neu anordnen. In `context-relay` passiert das nur, wenn der Client ein `prompt_cache_key` sendet, auf der obersten Ebene oder in `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Wenn `evalRouting` aktiviert ist, können ausgewählte aktuelle Auswertungsergebnisse außerdem Ziele neu anordnen, bevor der Kompatibilitätsfilter ausgeführt wird.
 
@@ -380,7 +381,7 @@ Für die Rotation mehrerer Konten auf einem Modell bevorzugen Sie** ein dynamisc
 
 ### Zurückbehaltung der Begründung (Opt-in)
 
-Standardmäßig legt eine Combo ein Streaming-Ziel fest, sobald ihr erstes Ereignis eine Begründung liefert. Ein Ziel, das eine Weile argumentiert und dann unterbrochen wird, hat den Stream bereits festgeschrieben, sodass die Combo nicht sauber umschalten kann. Der Holdback schließt diese Lücke für Combos, die danach verlangen:
+Standardmäßig legt eine Combo ein Streaming-Ziel fest, sobald ihr erstes Ereignis eine Begründung enthält. Ein Ziel, das eine Weile argumentiert und dann unterbrochen wird, hat den Stream bereits festgeschrieben, sodass die Combo nicht sauber umschalten kann. Der Holdback schließt diese Lücke für Combos, die danach verlangen:
 
 - Es benötigt das Feature-Flag `COMBO_REASONING_HOLDBACK_ENABLED` (Standard).** aus** ) und `retainReasoningBeforeAnswer: true` in den Combos** eigen** config. Die Standardeinstellungen → Combo gewähren dies nie.
 - Umfang: eine Streaming-Single-Choice-Chat-Abschlussanfrage mit einem Nur-Text-Verlauf (keine Tools, Tool-Ergebnisse oder Medien), keiner gebundenen Sitzung oder angehefteten Modell und sequenziellem Versand (keine Absicherung, kein geschütztes Prioritätsziel). Alles andere behält das heutige Verhalten bei. Es läuft innerhalb des Pro-Target-First-Output-Gates und benötigt daher auch ein Pro-Target-Timeout über `0`: Wenn das Timeout deaktiviert ist, wird der Holdback nicht angewendet (die Reasoning-Streams wie üblich) und der Runner protokolliert eine Warnung, die das Ziel benennt.

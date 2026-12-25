@@ -766,9 +766,9 @@ Chọn một tiền tố riêng biệt (`mygw`, `acme-proxy`). Nếu yêu cầu 
 
 Các khóa này nằm trong `providerSpecificData` của kết nối (ví dụ: qua `PUT /api/providers/{id}`):
 
-- `toolNameMaxLength` (số nguyên, 1–1024) — dành cho các kết nối tương thích với định dạng trò chuyện OpenAI có cổng từ chối tên công cụ dài. Tên dài hơn được gửi dưới dạng bí danh ngắn và được khôi phục trong phản hồi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code đã có tên bí danh trên 64 ký tự không cần cài đặt. Giá trị kết nối thay thế mặc định của Azure OpenAI / Azure AI Foundry (kết nối Azure phía sau cổng chặt chẽ hơn) và đặt giới hạn cho nút tương thích tùy chỉnh; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code giữ giới hạn đăng ký của họ và bỏ qua nó.
+- `toolNameMaxLength` (số nguyên, 1–1024) — dành cho các kết nối tương thích với định dạng trò chuyện OpenAI có cổng từ chối tên công cụ dài. Tên dài hơn được gửi dưới dạng bí danh ngắn và được khôi phục trong phản hồi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code đã có tên bí danh trên 64 ký tự không cần cài đặt. Giá trị kết nối thay thế giá trị mặc định của Azure OpenAI / Azure AI Foundry (kết nối Azure phía sau cổng chặt chẽ hơn) và đặt giới hạn cho nút tương thích tùy chỉnh; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go và Muse Code giữ giới hạn đăng ký của họ và bỏ qua nó.
 - `quotaEndpoint` — điểm cuối quota/credits của cổng, đọc dải hạn ngạch trang tổng quan và định tuyến nhận biết hạn ngạch. Hoạt động trên cả kết nối tương thích với OpenAI và Anthropic; hình dạng đầy đủ được ghi lại trong `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: đặt thành `"openai-format"` để giữ các điểm đánh dấu `cache_control` của khách hàng trong các yêu cầu định dạng OpenAI, dành cho các tuyến thượng nguồn chấp nhận chúng như LiteLLM hoặc proxy tương thích với Anthropic. Nó được tắt theo mặc định. Các kết nối tương thích với OpenAI cũng có nó trong bảng điều khiển, như** Thông qua kiểm soát bộ đệm** trong hộp thoại Thêm và Chỉnh sửa kết nối. Tùy chọn đó tự nó không đủ. Với** Kiểm soát bộ nhớ đệm của máy khách** ở chế độ tự động (mặc định), các điểm đánh dấu chỉ được giữ lại cho các yêu cầu Mã Claude và chỉ khi kết nối cũng đặt `cache.supportsPromptCaching` thành `true`, như trong ví dụ bên dưới. Để giữ chúng cho mọi khách hàng, hãy chọn** Luôn bảo tồn** thay vì. `PUT` thay thế toàn bộ đối tượng `cache`, vì vậy hãy gửi cả hai khóa.
+- `cache.cacheControlPassthrough`: đặt thành `"openai-format"` để giữ các điểm đánh dấu `cache_control` của khách hàng trong các yêu cầu định dạng OpenAI, dành cho các tuyến thượng nguồn chấp nhận chúng như LiteLLM hoặc proxy tương thích với Anthropic. Nó được tắt theo mặc định. Các kết nối tương thích với OpenAI cũng có nó trong bảng điều khiển, như** Thông qua kiểm soát bộ đệm** trong hộp thoại Thêm và Chỉnh sửa kết nối. Tùy chọn đó tự nó không đủ. Với** Kiểm soát bộ nhớ đệm của máy khách** ở chế độ tự động (mặc định), các điểm đánh dấu chỉ được giữ lại cho các yêu cầu Mã Claude và chỉ khi kết nối cũng đặt `cache.supportsPromptCaching` thành `true`, như trong ví dụ bên dưới. Để giữ chúng cho mọi khách hàng, hãy bật chế độ chuyển qua và đặt** Kiểm soát bộ nhớ đệm của máy khách** ĐẾN** Luôn bảo tồn** . `PUT` thay thế toàn bộ đối tượng `cache`, vì vậy hãy gửi cả hai khóa.
 
 ```json
 {
@@ -885,7 +885,7 @@ Truy cập qua** Bảng điều khiển → Translator** . Gỡ lỗi và trực
 
 **Các trường hợp sử dụng:**
 
-- Gỡ lỗi tại sao một kết hợp client/provider cụ thể không thành công
+- Gỡ lỗi tại sao một sự kết hợp client/provider cụ thể không thành công
 - Xác minh rằng thẻ suy nghĩ, lệnh gọi công cụ và lời nhắc hệ thống được dịch chính xác
 - So sánh sự khác biệt về định dạng giữa các định dạng OpenAI, Claude, Gemini và Phản hồi API
 
@@ -965,7 +965,7 @@ Dưới đây là các mẫu ví dụ để kết hợp nhiều nhà cung cấp 
 
 #### 1. Combo tác nhân mã hóa: Lý luận cao cấp với dự phòng Cost/Speed
 
-Lý tưởng cho các tác nhân mã hóa (OpenCode, Claude Code, Cursor, Cline). Ban đầu hướng đến các mô hình lý luận biên giới, sau đó quay trở lại các mô hình mã hóa nhanh khi cạn kiệt hạn mức hoặc có lỗi.
+Lý tưởng cho các tác nhân mã hóa (OpenCode, Claude Code, Cursor, Cline). Ban đầu hướng đến các mô hình suy luận biên giới, sau đó quay trở lại các mô hình mã hóa nhanh khi cạn kiệt hạn mức hoặc có lỗi.
 
 - **Trang tổng quan** : Combos → Combo mới → Tên: `agent-coding` → lược: `Priority`
 - **Người mẫu** :
@@ -1131,7 +1131,7 @@ curl http://localhost:20128/api/usage/budget
 
 ### Phiên âm âm thanh
 
-OmniRoute hỗ trợ phiên âm âm thanh thông qua điểm cuối tương thích với OpenAI:
+OmniRoute hỗ trợ sao chép âm thanh thông qua điểm cuối tương thích với OpenAI:
 
 ```bash
 POST /v1/audio/transcriptions
@@ -1203,14 +1203,14 @@ Vô hiệu hóa** Bộ đệm mã thông báo lý luận** khi các nhà cung c�
 
 Truy cập qua** Bảng điều khiển → Sức khỏe** . Tổng quan về tình trạng hệ thống theo thời gian thực với 6 thẻ:
 
-| Thẻ                       | Những gì nó hiển thị                                                                |
-| ------------------------- | ----------------------------------------------------------------------------------- |
-| **Trạng thái hệ thống**   | Thời gian hoạt động, phiên bản, mức sử dụng bộ nhớ, thư mục dữ liệu                 |
-| **Sức khỏe nhà cung cấp** | Trạng thái thời gian chạy của bộ ngắt mạch của nhà cung cấp toàn cầu                |
-| **Giới hạn tỷ lệ**        | Thời gian hồi chiêu kết nối đang hoạt động trên mỗi tài khoản với thời gian còn lại |
-| **Khóa hoạt động**        | Khóa và loại trừ tạm thời ở phạm vi mô hình đang hoạt động                          |
-| **Bộ đệm chữ ký**         | Số liệu thống kê về bộ đệm chống trùng lặp (khóa hoạt động, tỷ lệ truy cập)         |
-| **Độ trễ từ xa**          | tổng hợp độ trễ p50/p95/p99 cho mỗi nhà cung cấp                                    |
+| Thẻ                       | Những gì nó hiển thị                                                          |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| **Trạng thái hệ thống**   | Thời gian hoạt động, phiên bản, mức sử dụng bộ nhớ, thư mục dữ liệu           |
+| **Sức khỏe nhà cung cấp** | Trạng thái thời gian chạy của bộ ngắt mạch của nhà cung cấp toàn cầu          |
+| **Giới hạn tỷ lệ**        | Thời gian hồi chiêu kết nối hiện hoạt cho mỗi tài khoản với thời gian còn lại |
+| **Khóa hoạt động**        | Khóa và loại trừ tạm thời ở phạm vi mô hình đang hoạt động                    |
+| **Bộ đệm chữ ký**         | Số liệu thống kê về bộ đệm chống trùng lặp (khóa hoạt động, tỷ lệ truy cập)   |
+| **Độ trễ từ xa**          | tổng hợp độ trễ p50/p95/p99 cho mỗi nhà cung cấp                              |
 
 **Mẹo chuyên nghiệp:** Trang Sức khỏe tự động làm mới sau mỗi 10 giây. Sử dụng thẻ ngắt mạch để xác định nhà cung cấp nào đang gặp sự cố.
 

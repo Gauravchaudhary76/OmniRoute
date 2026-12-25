@@ -768,7 +768,7 @@ Ezek a billentyűk egy kapcsolat `providerSpecificData` jába kerülnek (példá
 
 - `toolNameMaxLength` (egész szám, 1–1024) — OpenAI chat-formátummal kompatibilis kapcsolatokhoz, amelyek átjárója elutasítja a hosszú eszközneveket. A hosszabb neveket rövid álnévként küldi el a rendszer, és visszaállítja a válaszban. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go és a Muse Code már több mint 64 karakterből álló álneveket tartalmaz beállítás nélkül. A kapcsolati érték lecseréli az Azure OpenAI / Azure AI Foundry alapértelmezett értékét (szigorúbb átjáró mögötti Azure-kapcsolat), és beállítja az egyéni kompatibilis csomópontok korlátját; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go és a Muse Code megtartja a rendszerleíró adatbázis korlátját, és figyelmen kívül hagyja azt.
 - `quotaEndpoint` — az átjáró quota/credits végpontja, olvassa el az irányítópult kvótasávját és a kvóta-tudatos útválasztást. OpenAI- és Anthropic-kompatibilis kapcsolatokon egyaránt működik; a teljes alakzat `open-sse/services/usage/openaiCompatible.ts` van dokumentálva.
-- `cache.cacheControlPassthrough`: állítsa `"openai-format"` -re, hogy a kliens `cache_control` jelölői megmaradjanak az OpenAI-formátumú kérésekben, az azokat elfogadó upstreameknél, mint például LiteLLM vagy az Anthropic-kompatibilis proxyk. Alapértelmezés szerint ki van kapcsolva. Az OpenAI-kompatibilis kapcsolatoknál a műszerfalon is megtalálható, mint** Gyorsítótár-vezérlési áthaladás** a Kapcsolat hozzáadása és szerkesztése párbeszédablakban. Ez a lehetőség önmagában nem elegendő. Vel** Kliens gyorsítótár vezérlése** automatikus (alapértelmezett) esetén a jelölők csak Claude kód kéréseinél maradnak meg, és csak akkor, ha a kapcsolat `cache.supportsPromptCaching` is `true` értékre állítja, mint az alábbi példában. Ha minden ügyfél számára szeretné megtartani őket, válasszon** Mindig Tartsa meg** helyette. `PUT` lecseréli az egész `cache` objektumot, ezért mindkét kulcsot el kell küldeni.
+- `cache.cacheControlPassthrough`: állítsa `"openai-format"` -re, hogy a kliens `cache_control` jelölői megmaradjanak az OpenAI-formátumú kérésekben, az azokat elfogadó upstreameknél, mint például LiteLLM vagy az Anthropic-kompatibilis proxyk. Alapértelmezés szerint ki van kapcsolva. Az OpenAI-kompatibilis kapcsolatoknál a műszerfalon is megtalálható, mint** A gyorsítótár-vezérlés áthaladása** a Kapcsolat hozzáadása és szerkesztése párbeszédablakban. Ez a lehetőség önmagában nem elegendő. Vel** Kliens gyorsítótár vezérlése** automatikus (alapértelmezett) esetén a jelölők csak Claude kód kéréseinél maradnak meg, és csak akkor, ha a kapcsolat `cache.supportsPromptCaching` is `true` értékre állítja, mint az alábbi példában. Ha azt szeretné, hogy minden ügyfél számára megmaradjanak, hagyja bekapcsolva az áthárítót, és állítsa be** Kliens gyorsítótár vezérlése** hogy** Mindig Tartsa meg** . `PUT` lecseréli az egész `cache` objektumot, ezért mindkét kulcsot el kell küldeni.
 
 ```json
 {
@@ -788,7 +788,7 @@ Ezek a billentyűk egy kapcsolat `providerSpecificData` jába kerülnek (példá
 
 Egy másik OmniRoute átjáró hozzáadható a** Egyedi OpenAI-kompatibilis** szolgáltató. Használja a társ `/v1` alap URL és az adott társ által kiadott dedikált, legkisebb jogosultságokkal rendelkező API kulcsot.
 
-Kölcsönös vagy többugrásos láncok esetén minden átjárón engedélyezze az opt-in hurokvédőt:
+Kölcsönös vagy többugrásos láncok esetén engedélyezze az opt-in hurokvédőt minden átjárón:
 
 ```bash
 # gateway-a
@@ -1048,9 +1048,9 @@ OmniRoute szolgáltatói szintű rugalmasságot valósít meg öt összetevőbő
 
 4. **Várja meg a lehűlést** — Ha már minden jelölt kapcsolat lehűl, OmniRoute megvárhatja a legkorábbi leállást, és automatikusan újra megpróbálhatja ugyanazt az ügyfélkérést.
 
-5. **Dóziskorlát automatikus észlelése** — Amikor a upstream szolgáltatók kifejezett várakozási ablakokat adnak vissza, ezek a tippek felülírják a helyi kapcsolat lehűlését, ha a beállítás engedélyezve van.
+5. **Dóziskorlát automatikus észlelése** — Amikor az upstream szolgáltatók kifejezett várakozási ablakokat adnak vissza, ezek a tippek felülírják a helyi kapcsolat lehűlését, ha a beállítás engedélyezve van.
 
-**Profi tipp:** Használja a** Egészség** oldalon ellenőrizheti és visszaállíthatja az élő szolgáltatói megszakítókat egy kimaradás után. A Rugalmasság oldal csak a konfigurációt módosítja.
+**Pro tipp:** Használja a** Egészség** oldalon ellenőrizheti és visszaállíthatja az élő szolgáltatói megszakítókat egy kimaradás után. A Rugalmasság oldal csak a konfigurációt módosítja.
 
 ---
 
@@ -1110,10 +1110,10 @@ Az Általános többé nem duplikálja a csak olvasható naplózási és gyorsí
 
 Hozzáférés a következőn keresztül** Irányítópult → költségek** .
 
-| Tab              | Cél                                                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Költségvetés** | Állítson be költési határokat API kulcsonként daily/weekly/monthly költségvetéssel és valós idejű követéssel     |
-| **Árképzés**     | Tekintse meg és szerkessze a modell árazási bejegyzéseit: — költség 1K input/output tokenenként szolgáltatónként |
+| Tab              | Cél                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Költségvetés** | Állítson be költési határokat API kulcsonként daily/weekly/monthly költségvetéssel és valós idejű követéssel       |
+| **Árképzés**     | Tekintse meg és szerkessze a modell árképzési bejegyzéseit: — költség 1K input/output tokenenként szolgáltatónként |
 
 ```bash
 # API: Set a budget
@@ -1125,7 +1125,7 @@ curl -X POST http://localhost:20128/api/usage/budget \
 curl http://localhost:20128/api/usage/budget
 ```
 
-**Költségkövetés:** Minden kérés naplózza a token használatát, és az ártáblázat segítségével kiszámítja a költségeket. A bontások megtekintése itt** Műszerfal → Használat** szolgáltató, modell és API kulcs szerint.
+**Költségkövetés:** Minden kérés naplózza a token használatát, és az ártáblázat segítségével kiszámítja a költségeket. Lebontások megtekintése itt** Műszerfal → Használat** szolgáltató, modell és API kulcs szerint.
 
 ---
 
@@ -1159,7 +1159,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 
 **Szövegfelolvasó (`POST /v1/audio/speech`)** szolgáltatók:
 
-- `openai/` (OpenAI 2027-01-06-án leállítja beszédmodelljeit)
+- `openai/` (OpenAI leállítja beszédmodelljeit 2027-01-06-án)
 - `hyperbolic/`
 - `deepgram/` (Aura)
 - `nvidia/` (Magpie TTS)
@@ -1212,7 +1212,7 @@ Hozzáférés a következőn keresztül** Irányítópult → Health** . Valós 
 | **Aláírás gyorsítótár**   | Deduplikációs gyorsítótár statisztikái (aktív kulcsok, találati arány) |
 | **Latencia telemetria**   | p50/p95/p99 késleltetési összesítés szolgáltatónként                   |
 
-**Profi tipp:** Az Egészség oldal 10 másodpercenként automatikusan frissül. Használja a megszakító kártyát annak azonosítására, hogy mely szolgáltatók tapasztaltak problémákat.
+**Pro tipp:** Az Egészség oldal 10 másodpercenként automatikusan frissül. Használja a megszakító kártyát annak azonosítására, hogy mely szolgáltatók tapasztaltak problémákat.
 
 ---
 

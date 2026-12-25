@@ -310,14 +310,15 @@ Opcija samo mijenja redoslijed. Nikada ne podiže klijentov `max_tokens`, tako d
 - Zahtjev u formatu OpenAI ide do cilja u formatu Claude s budžetom za numeričko razmišljanje. Prevoditelj dodaje taj proračun u `max_tokens`, do ciljne granice (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` je postavljen iznad tražene vrijednosti. OmniRoute zatim podiže `max_tokens` na taj pod, do stropa mete.
 
-Četiri stvari ograničavaju promjenu:
+Pet stvari ograničava promjenu:
 
-- Cilj koji je postavljen za napredovanje samo nakon iscrpljenosti kvote zadržava svoje mjesto i nijedan kasniji cilj ne pomiče se ispred njega.
+- Cilj koji je postavljen da napreduje samo nakon iscrpljenosti kvote zadržava svoje mjesto i nijedan kasniji cilj ne pomiče se ispred njega.
 - U `weighted` kombinaciji, meta čiji korak ima težinu `0` nikada ne ide naprijed. Ostaje zamjena.
 - Cilj s nepoznatim kontekstnim prozorom nikada ne prolazi onaj za koji se zna da odgovara.
+- Nijedan cilj se ne pomiče iz jedne grupe konteksta u drugu. Kada se procijeni da zahtjev premašuje poznato ograničenje konteksta cilja, odgovarajući ciljevi s nadjačavanjem pohranjenog konteksta čine grupu koja ostaje ispred onih samo za katalog, čak i bez preostalog izlaznog prostora. `priority` i `auto` dijele grupe samo kada je procjena iznad ručnog nadjačavanja konteksta, ali ne više od pet puta (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` čuva spremljeni poredak.
 
-Opcija nema učinka u `round-robin`, `jev`, `fusion` i `pipeline` kombinacijama. Također ne mijenja redoslijed unosa kombinacije koja pokreće ugniježđenu kombinaciju sa `nestedComboMode: "execute"`; ugniježđena kombinacija slijedi vlastitu postavku. U strategijama kao što su `cost-optimized`, `least-used` i `random`, afinitet prompt-cache pokreće se kasnije i može ponovno promijeniti redoslijed ciljeva.
+Opcija nema učinka u `round-robin`, `jev`, `fusion` i `pipeline` kombinacijama. Također ne mijenja redoslijed unosa kombinacije koja pokreće ugniježđenu kombinaciju sa `nestedComboMode: "execute"`; ugniježđena kombinacija slijedi vlastitu postavku. U strategijama kao što su `cost-optimized`, `least-used` i `random`, afinitet prompt-cache pokreće se kasnije i može ponovno promijeniti redoslijed ciljeva. U `context-relay` to se događa samo kada klijent pošalje `prompt_cache_key`, na najvišoj razini ili u `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Zasebno, ako je `evalRouting` omogućen, nedavni rezultati evaluacije koji ispunjavaju uvjete mogu promijeniti redoslijed ciljeva prije pokretanja filtra kompatibilnosti.
 
@@ -328,7 +329,7 @@ Kada istražujete promjenu redoslijeda, usporedite ciljane ciljeve za stvarni za
 `weighted` je a** proporcionalno nasumično izvlačenje po zahtjevu** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), a ne ekvilajzer:
 
 - Svaki zahtjev izvlači** jedan** korak s vjerojatnošću `weight / totalWeight`; preostali koraci su poredani prema silaznoj težini kao rezervni lanac za taj zahtjev.
-- Korak čija je težina `0` (ili nedostaje) jest** nikada nacrtana** dok bilo koji drugi korak ima težinu > 0 — može poslužiti samo kao rezerva nakon što nacrtani korak ne uspije. Tek kada** sve** ponderi su 0 postaje li odabir ujednačen.
+- Korak čija je težina `0` (ili nedostaje) jest** nikad nacrtana** dok bilo koji drugi korak ima težinu > 0 — može poslužiti samo kao rezerva nakon što nacrtani korak ne uspije. Tek kada** sve** ponderi su 0 postaje li odabir ujednačen.
 - Koraci čiji su svi ciljevi nedostupni prekidač — dobavljača `OPEN`, hlađenje veze, zaključavanje modela — uklanjaju se iz izvlačenja prije nego što se to dogodi (`open-sse/services/combo/targetResolution.ts`), tako da jedan zdravi korak može privremeno pobijediti na svakom zahtjevu.
 - `stickyWeightedLimit` (kombinirana konfiguracija, zadana `1` = isključena) pričvršćuje nacrtani korak za toliko uzastopnih uspjeha prije ponovnog crtanja.
 

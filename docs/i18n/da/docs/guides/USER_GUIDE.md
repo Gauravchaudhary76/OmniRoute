@@ -752,7 +752,7 @@ Disse taster går i en forbindelses `providerSpecificData` (for eksempel via `PU
 
 - `toolNameMaxLength` (heltal, 1-1024) — for OpenAI chat-format-kompatible forbindelser, hvis gateway afviser lange værktøjsnavne. Længere navne sendes som korte aliaser og gendannes i svaret. OpenAI, Azure OpenAI, Azure AI Foundry , Mistral, NVIDIA, OpenCode Zen/Go og Muse Code er allerede aliaser over 64 tegn uden indstilling. En forbindelsesværdi erstatter Azure OpenAI / Azure AI Foundry-standarden (en Azure-forbindelse bag en strengere gateway) og sætter grænsen for en tilpasset kompatibel node; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go og Muse Code beholder deres registreringsgrænse og ignorerer den.
 - `quotaEndpoint` — gatewayens quota/credits endepunkt, læs for dashboard-kvotestrimlen og kvotebevidst routing. Virker på både OpenAI- og Anthropic-kompatible forbindelser; den fulde form er dokumenteret i `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: indstil den til `"openai-format"` for at beholde klientens `cache_control` markører i OpenAI-formatanmodninger, for upstreams, der accepterer dem, såsom LiteLLM eller Anthropic-kompatible proxyer. Den er slået fra som standard. OpenAI-kompatible forbindelser har det også i dashboardet, som** Cache kontrol passthrough** i dialogboksen Tilføj og Rediger forbindelse. Den mulighed er ikke nok i sig selv. Med** Klient cache kontrol** på automatisk (standard), holdes markører kun for Claude -kodeanmodninger, og kun når forbindelsen også indstiller `cache.supportsPromptCaching` til `true`, som i eksemplet nedenfor. For at beholde dem til hver klient, vælg** Bevar altid** i stedet. `PUT` erstatter hele `cache` objektet, så send begge nøgler.
+- `cache.cacheControlPassthrough`: indstil den til `"openai-format"` for at beholde klientens `cache_control` markører i OpenAI-formatanmodninger, for upstreams, der accepterer dem, såsom LiteLLM eller Anthropic-kompatible proxyer. Den er slået fra som standard. OpenAI-kompatible forbindelser har det også i dashboardet, som** Cache kontrol passthrough** i dialogboksen Tilføj og Rediger forbindelse. Den mulighed er ikke nok i sig selv. Med** Klient cache kontrol** på automatisk (standard), holdes markører kun for Claude -kodeanmodninger, og kun når forbindelsen også indstiller `cache.supportsPromptCaching` til `true`, som i eksemplet nedenfor. For at beholde dem til hver klient skal du lade gennemløbet være på og indstille** Klient cache kontrol** til** Altid bevare** . `PUT` erstatter hele `cache` objektet, så send begge nøgler.
 
 ```json
 {
@@ -949,7 +949,7 @@ Her er eksempler på mønstre til at kombinere flere udbydere og routing mellem 
 
 #### 1. Coding Agent Combo: High-End Reasoning med Cost/Speed Fallback
 
-Ideel til kodningsmidler (OpenCode, Claude Code, Cursor, Cline). Ruter til at begynde med til frontier-ræsonneringsmodeller, falder tilbage til hurtige kodningsmodeller om kvoteopbrug eller fejl.
+Ideel til kodningsmidler (OpenCode, Claude Code, Cursor, Cline). Ruter indledningsvis til grænse-ræsonneringsmodeller, falder tilbage til hurtige kodningsmodeller om kvoteopbrug eller fejl.
 
 - **Dashboard** : Combos → Ny Combo → Navn: `agent-coding` → Strategi: `Priority`
 - **Modeller** :
@@ -1013,8 +1013,8 @@ OmniRoute implementerer modstandsdygtighed på udbyderniveau med fem komponenter
    - **Minimum tid mellem anmodninger** — Minimum mellemrum i millisekunder mellem anmodninger
    - **Maks. samtidige anmodninger** — Maksimalt antal samtidige anmodninger pr. konto
 
-2. **Forbindelse Nedkøling** — Per-auth-type konfiguration for en enkelt forbindelse efter gentagelsesfejl:
-   - **Grundafkøling** — Standard nedkølingsvindue til opstrømsfejl, der kan prøves igen
+2. **Forbindelse Nedkøling** — Per-auth-type konfiguration for en enkelt forbindelse efter fejl, der kan prøves igen:
+   - **Grundafkøling** — Standard nedkølingsvindue for opstrømsfejl, der kan prøves igen
    - **Brug Upstream-tip igen** — ærer autoritative `Retry-After` eller nulstil tip, når de leveres
    - **Max Backoff Steps** — Maksimalt eksponentielt backoff-niveau for gentagne fejl
 3. **Udbyder strømafbryder** — Sporer ende-til-ende udbyderfejl, markerer en udbyder forringet ved den konfigurerede advarselstærskel og åbner afbryderen, når den konfigurerede fejltærskel er nået:
@@ -1079,11 +1079,11 @@ Indstillingssiden er organiseret i** 7 faner** for nem navigation:
 | Tab                    | Indhold                                                                                                                                                              |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Generel**            | Systemlagerværktøjer, standardadfærd, Synlighed for endepunkttunnel                                                                                                  |
-| **Udseende**           | Temakontrolelementer (light/dark/system), sidebjælkesynlighed, panelskift til Cloudflare/Tailscale/ngrok tunnelkort                                                  |
+| **Udseende**           | Temakontrol (light/dark/system), sidebjælkesynlighed, panelskift til Cloudflare/Tailscale/ngrok -tunnelkort                                                          |
 | **AI**                 | Tænkende budget (passthrough / auto-strip / brugerdefineret / adaptiv — se [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), global systemprompt, prompt cache-statistik |
 | **Sikkerhed**          | Login/Password indstillinger, IP adgangskontrol, API auth for `/models`, Provider Blocking, prompt-injection guard                                                   |
 | **Routing**            | Global routingstrategi (Fill First / Round Robin / P2C / Random / Mindst brugt / Cost Optimized), jokertegn-modelaliaser, reservekæder, kombinationsstandarder       |
-| **Modstandsdygtighed** | Anmodningskø, nedkøling af forbindelse, konfiguration af udbyderafbryder og opførsel af vente-på-afkøling                                                            |
+| **Modstandsdygtighed** | Anmodningskø, nedkøling af forbindelse, konfiguration af udbyderafbryder og opførsel med vente-på-afkøling                                                           |
 | **Fremskreden**        | Global proxy-konfiguration (HTTP/SOCKS5), proxy-tilsidesættelser pr. udbyder                                                                                         |
 
 Generelt dublerer ikke længere skrivebeskyttet logning og cache-noter. Databaseopbevaring og optimeringsindstillinger opretholdes gennem `/api/settings/database`; manuel cacherydning bruger `DELETE /api/cache`. Forespørgsels- og proxylogrækkekapsler styres af `CALL_LOGS_TABLE_MAX_ROWS` og `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1187,14 +1187,14 @@ Deaktiver** Begrundelse token buffer** når upstream-udbydere kræver strenge `m
 
 Adgang via** Dashboard → Health** . Oversigt over systemets tilstand i realtid med 6 kort:
 
-| Kort                  | Hvad det viser                                               |
-| --------------------- | ------------------------------------------------------------ |
-| **Systemstatus**      | Oppetid, version, hukommelsesforbrug, datakatalog            |
-| **Udbyder sundhed**   | Global udbyders afbryderdriftstilstand                       |
-| **Satsgrænser**       | Aktiv forbindelsesnedkøling pr. konto med resterende tid     |
-| **Aktive lockouts**   | Aktive lockouts med modelomfang og midlertidige udelukkelser |
-| **Signatur cache**    | Deduplikeringscache-statistikker (aktive nøgler, hitrate)    |
-| **Latency Telemetri** | p50/p95/p99 latenstid aggregering pr. udbyder                |
+| Kort                  | Hvad det viser                                              |
+| --------------------- | ----------------------------------------------------------- |
+| **Systemstatus**      | Oppetid, version, hukommelsesforbrug, datakatalog           |
+| **Udbyder sundhed**   | Global udbyders afbryderdriftstilstand                      |
+| **Satsgrænser**       | Aktiv forbindelsesnedkøling pr. konto med resterende tid    |
+| **Aktive lockouts**   | Aktive modelbestemte lockouter og midlertidige udelukkelser |
+| **Signatur cache**    | Deduplikeringscache-statistikker (aktive nøgler, hitrate)   |
+| **Latency Telemetri** | p50/p95/p99 latenssammenlægning pr. udbyder                 |
 
 **Pro tip:** Sundhedssiden opdateres automatisk hvert 10. sekund. Brug afbryderkortet til at identificere, hvilke udbydere der oplever problemer.
 

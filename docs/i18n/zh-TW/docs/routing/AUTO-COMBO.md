@@ -304,13 +304,13 @@ curl -sS http://localhost:20128/v1/chat/completions \
 
 ## 所有路由策略
 
-OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中聲明）。 Auto Combo引擎本身暴露在`auto`策略下；其他可用於持久組合。
+OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中聲明）。 Auto Combo引擎本身是在`auto`策略下暴露的；其他可用於持久組合。
 
 | 策略                | 描述                                                                                                                                                                                                                                                       |
 | :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `priority`          | 具有明確優先順序的第一目標有序列表                                                                                                                                                                                                                         |
 | `weighted`          | 根據目標重量按比例隨機抽取；其他目標成為後備目標（見下文）                                                                                                                                                                                                 |
-| `round-robin`       | 按黏性批次依序循環瀏覽目標（預設情況下每個目標 3 次成功；見下文）                                                                                                                                                                                          |
+| `round-robin`       | 按黏性批次依序循環遍歷目標（預設情況下每個目標 3 次成功；見下文）                                                                                                                                                                                          |
 | `context-relay`     | 當對話轉移到另一個帳戶時，優先順序加上移交摘要                                                                                                                                                                                                             |
 | `fill-first`        | 完成每個目標的配額，然後再轉到下一個目標                                                                                                                                                                                                                   |
 | `p2c`               | 對兩個目標進行採樣，並選擇更健康、更快的一個                                                                                                                                                                                                               |
@@ -348,14 +348,15 @@ OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/r
 - OpenAI 格式的請求會傳送到具有數位思考預算的 Claude 格式的目標。翻譯器將該預算加到`max_tokens`，直到目標上限 (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`)。
 - `OMNIROUTE_REASONING_MIN_BUDGET`設定為高於請求值。然後OmniRoute將`max_tokens`提升到該樓層，直到目標的上限。
 
-有四件事限制了這個改變：
+有五件事限制了這種改變：
 
 - 僅在配額耗盡時才推進的目標將保留其位置，且後續目標不會提前。
 - 在`weighted`組合中，步數為`0`的目標永遠不會向前移動。它仍然是一個後備。
 - 具有未知上下文視窗的目標永遠不會通過已知適合的目標。
+- 沒有目標從一個上下文組移動到另一個上下文組。當估計請求超出目標的已知上下文限制時，具有儲存的上下文覆蓋的擬合目標形成一個群組，該組保持在僅目錄目標之前，即使沒有剩餘輸出空間。 `priority`和`auto`僅當估計值高於手動上下文覆蓋但不超過其五倍 (`open-sse/services/combo/comboStructure.ts`) 時才拆分組。
 - `outputLimitAdvisory: true`保留保存的順序。
 
-此選項在`round-robin`、 `jev`、 `fusion`和`pipeline`組合中無效。它也不會重新排序使用`nestedComboMode: "execute"`運行嵌套組合的組合的條目；嵌套組合遵循其自己的設定。在`cost-optimized`、 `least-used`和`random`等策略中，提示快取關聯稍後運行，並且可以再次對目標重新排序。
+此選項在`round-robin`、 `jev`、 `fusion`和`pipeline`組合中無效。它也不會重新排序使用`nestedComboMode: "execute"`運行嵌套組合的組合的條目；嵌套組合遵循其自己的設定。在`cost-optimized`、 `least-used`和`random`等策略中，提示快取關聯稍後運行，並且可以再次對目標重新排序。在`context-relay`中，只有當客戶端在頂層或`metadata` (`open-sse/services/combo/targetResolution.ts`) 中發送`prompt_cache_key`時才會發生這種情況。
 
 另外，如果啟用了`evalRouting` ，則符合條件的最近評估結果可以在相容性過濾器運行之前對目標重新排序。
 
@@ -404,7 +405,7 @@ OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/r
 }
 ```
 
-執行器可以在一個回應中發出多個獨立的呼叫。相關呼叫在稍後的客戶端工具結果輪流中進行處理，規劃人員會審查每個結果。 `maxToolRounds`預設為`8`並接受`1`–`32`；一旦達成，規劃者必須給出最佳的最終答案。內部計劃者決策被緩衝，而選定的面向客戶的回應保留原始的流首選項。
+執行器可以在一個回應中發出多個獨立的呼叫。相關呼叫在稍後的客戶端工具結果輪流中進行處理，規劃人員會審查每個結果。 `maxToolRounds`預設為`8`並接受`1`–`32`；一旦達成，規劃者必須給出最佳的最終答案。內部規劃器決策被緩衝，而選定的面向客戶的回應保留原始的流首選項。
 
 ### `round-robin`黏性批次和帳戶擴展
 

@@ -310,14 +310,15 @@ Alternativet endrer bare rekkefølgen. Den hever aldri klientens `max_tokens`, s
 - En forespørsel i OpenAI-format går til et mål i Claude-format med et numerisk tenkebudsjett. Oversetteren legger til dette budsjettet til `max_tokens`, opp til målets tak (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` er satt over den forespurte verdien. OmniRoute hever deretter `max_tokens` til den etasjen, opp til målets tak.
 
-Fire ting begrenser endringen:
+Fem ting begrenser endringen:
 
 - Et mål som er satt til å avansere kun ved kvotebruk, beholder sin plass, og ingen senere mål går foran det.
 - I en `weighted` kombinasjon beveger et mål hvis trinn har vekt `0` aldri fremover. Det forblir et fallback.
 - Et mål med et ukjent kontekstvindu passerer aldri et som er kjent for å passe.
+- Ingen mål flytter seg fra en kontekstgruppe til en annen. Når forespørselen er estimert til å overskride et måls kjente kontekstgrense, danner tilpasningsmålene med en lagret kontekstoverstyring en gruppe som ligger foran de kun katalogene, selv uten utmatingsrom igjen. `priority` og `auto` deler gruppene bare når estimatet er over en manuell kontekstoverstyring, men ikke mer enn fem ganger det (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` beholder den lagrede rekkefølgen.
 
-Alternativet har ingen effekt i `round-robin`, `jev`, `fusion` og `pipeline` -kombinasjoner. Den omorganiserer heller ikke oppføringene til en kombinasjon som kjører en nestet kombinasjon med `nestedComboMode: "execute"`; den nestede kombinasjonen følger sin egen innstilling. I strategier som `cost-optimized`, `least-used` og `random` kjører prompt-cache-affinitet senere og kan omorganisere målene igjen.
+Alternativet har ingen effekt i `round-robin`, `jev`, `fusion` og `pipeline` -kombinasjoner. Den omorganiserer heller ikke oppføringene til en kombinasjon som kjører en nestet kombinasjon med `nestedComboMode: "execute"`; den nestede kombinasjonen følger sin egen innstilling. I strategier som `cost-optimized`, `least-used` og `random` kjører prompt-cache-affinitet senere og kan omorganisere målene igjen. I `context-relay` skjer det bare når klienten sender en `prompt_cache_key`, på toppnivå eller i `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Separat, hvis `evalRouting` er aktivert, kan kvalifiserte nylige evalueringsresultater omorganisere mål før kompatibilitetsfilteret kjøres.
 
@@ -328,7 +329,7 @@ Når du undersøker en endring i rekkefølge, sammenligne målforsøkene for den
 `weighted` er en** proporsjonal tilfeldig trekning per forespørsel** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), ikke en equalizer:
 
 - Hver forespørsel trekker** en** trinn med sannsynlighet `weight / totalWeight`; de resterende trinnene er sortert etter synkende vekt som reservekjede for den forespørselen.
-- Et trinn hvis vekt er `0` (eller mangler) er** aldri tegnet** mens ethvert annet trinn har en vekt > 0 — kan det bare tjene som en reserve etter at det tegnede trinnet mislykkes. Bare når** alle** vekter er 0 blir utvalget ensartet.
+- Et trinn hvis vekt er `0` (eller mangler) er** aldri tegnet** mens ethvert annet trinn har en vekt > 0 — kan det bare tjene som en reserve etter at det tegnede trinnet mislykkes. Bare når** alle** vektene er 0 blir utvalget ensartet.
 - Trinn hvis mål er utilgjengelige — leverandørs strømbryter `OPEN`, tilkoblingsavkjøling, modellsperre — fjernes fra trekningen før det skjer (`open-sse/services/combo/targetResolution.ts`), så et enkelt sunt trinn kan midlertidig vinne hver forespørsel.
 - `stickyWeightedLimit` (combo config, standard `1` = off) fester det tegnede trinnet for så mange suksesser på rad før det tegnes på nytt.
 
@@ -350,11 +351,11 @@ Valgfri `config.agenticOrchestration.contextCompaction` bruker et separat nyttel
 }
 ```
 
-Dette er serialiserte JSON tegnbudsjetter valgt av operatøren, ikke token-kontekstvinduer eller garanterte oppstrømsgrenser. Nøyaktig modell IDs overstyrer standarden. Over terskelen fjerner komprimering identiske verktøydefinisjoner, trimmer overdimensjonerte verktøybevis med et sammendrag og fjerner gamle komplette historiegrupper mot målforholdet. Den beholder system/developer -instruksjoner, den siste brukerforespørselen, den siste verktøyrunden inkludert parallell calls/results, og Gemini ledende rutinginstruksjon. Instruksjoner og verktøyinnstillinger på toppnivå er bevart. En utelatelsesmarkør registrerer fjernet historikk; dette er deterministisk trimming, ikke en semantisk oppsummering. Hvis den festede konteksten fortsatt overskrider budsjettet, returnerer forespørselen 413 før du kontakter modellen. Med komprimering deaktivert eller under terskelen går forespørselen gjennom uendret.
+Dette er serialiserte JSON tegnbudsjetter valgt av operatøren, ikke tokenkontekstvinduer eller garanterte oppstrømsgrenser. Nøyaktig modell IDs overstyrer standarden. Over terskelen fjerner komprimering identiske verktøydefinisjoner, trimmer overdimensjonerte verktøybevis med et sammendrag og fjerner gamle komplette historiegrupper mot målforholdet. Den beholder system/developer -instruksjoner, den siste brukerforespørselen, den siste verktøyrunden inkludert parallell calls/results, og Gemini ledende rutinginstruksjon. Instruksjoner og verktøyinnstillinger på toppnivå er bevart. En utelatelsesmarkør registrerer fjernet historikk; dette er deterministisk trimming, ikke en semantisk oppsummering. Hvis den festede konteksten fortsatt overskrider budsjettet, returnerer forespørselen 413 før du kontakter modellen. Med komprimering deaktivert eller under terskelen går forespørselen gjennom uendret.
 
 På fortsettelse av verktøyresultater, stopper OmniRoute også kjøringen når to påfølgende fullførte runder gjentar de samme verktøykallene med uendrede resultater, eller når hvert eksplisitt markert resultat i to påfølgende runder mislyktes. Endrede resultater tillater gjentatte anrop (for eksempel polling). Vakten tilbakestiller på en ny brukerforespørsel, grupperer parallelle samtaler i én runde og støtter Anthropic, Chat-fullføringer, Svar og Gemini historier. Planleggeren får begrunnelsen og eier det endelige svaret selv om den ber om en ny verktøyrunde.
 
-Ytterligere modeller etter det andre målet er bestilte eksekutørsikkerhetskopier. Et mislykket HTTP svar eller transportunntak går videre til neste utfører, med den samme planleggerbeslutningen og de opprinnelige verktøyene, men den eksekutørens egen trinnmelding og løste tilkobling. Det første vellykkede svaret returneres uendret, inkludert SSE -streaming; feil etter en vellykket strømstart kan ikke prøves på nytt her. Hvis alle utførere mislykkes, returneres den siste feilen. Klient avbryter stopp forsendelse.
+Ytterligere modeller etter det andre målet er bestilte eksekutørsikkerhetskopier. Et mislykket HTTP svar eller transportunntak går videre til neste utfører, med den samme planleggerbeslutningen og de opprinnelige verktøyene, men den eksekutørens egen trinnmelding og løste tilkobling. Det første vellykkede svaret returneres uendret, inkludert SSE -streaming; feil etter en vellykket strømstart kan ikke prøves på nytt her. Hvis alle utførere mislykkes, returneres den siste feilen. Klienten avbryter sendingen.
 
 ```json
 {

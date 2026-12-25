@@ -766,8 +766,8 @@ Yan ìpele kan pato (`mygw`, `acme-proxy`). Ti awọn ibeere si ipade aṣa ba k
 Awọn bọtini wọnyi lọ sinu `providerSpecificData` asopọ (fun apẹẹrẹ nipasẹ `PUT /api/providers/{id}`):
 
 - `toolNameMaxLength` (odidi, 1–1024) — fun awọn ọna asopọ ibaramu ọna kika iwiregbe OpenAI eyiti ẹnu-ọna kọ awọn orukọ irinṣẹ gigun. Awọn orukọ gigun ni a firanṣẹ bi awọn inagijẹ kukuru ati mu pada ni idahun. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ati Muse Code tẹlẹ inagijẹ orukọ ju awọn ohun kikọ 64 lọ laisi eto. Iye asopọ kan rọpo Azure OpenAI / Azure AI Foundry aiyipada (asopọ Azure kan lẹhin ẹnu-ọna ti o muna) ati ṣeto opin fun ipade ibaramu aṣa; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ati Muse Code pa opin iforukọsilẹ wọn mọ ki o foju rẹ.
-- `quotaEndpoint` — aaye ipari quota/credits ti ẹnu-ọna, ka fun rinhoho ipin ipin dasibodu ati afisona-kito. Ṣiṣẹ lori mejeeji OpenAI- ati Anthropic-ibaramu awọn isopọ; apẹrẹ ni kikun jẹ akọsilẹ ni `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: ṣeto si `"openai-format"` lati tọju awọn asami `cache_control` onibara ni awọn ibeere kika-kika OpenAI, fun awọn ọna oke ti o gba wọn gẹgẹbi LiteLLM tabi awọn aṣoju ibaramu Anthropic. O wa ni pipa nipasẹ aiyipada. OpenAI-ibaramu awọn isopọ tun ni o ni dasibodu, bi** Kaṣe iṣakoso passthrough** ninu awọn Fikun-un ati Ṣatunkọ awọn ibaraẹnisọrọ asopọ. Aṣayan yẹn ko to lori ara rẹ. Pẹlu** Iṣakoso kaṣe onibara** lori aifọwọyi (aiyipada), awọn asami wa ni ipamọ fun awọn ibeere koodu Claude nikan, ati pe nikan nigbati asopọ tun ṣeto `cache.supportsPromptCaching` si `true`, bi ninu apẹẹrẹ ni isalẹ. Lati tọju wọn fun gbogbo alabara, yan** Fipamọ nigbagbogbo** dipo. `PUT` rọpo gbogbo ohun `cache`, nitorina fi awọn bọtini mejeeji ranṣẹ.
+- `quotaEndpoint` — aaye ipari quota/credits ti ẹnu-ọna, ka fun rinhoho ipin ipin dasibodu ati afisona-kito. Ṣiṣẹ lori mejeeji OpenAI- ati Anthropic-ibaramu awọn isopọ; apẹrẹ kikun ti wa ni akọsilẹ ni `open-sse/services/usage/openaiCompatible.ts`.
+- `cache.cacheControlPassthrough`: ṣeto si `"openai-format"` lati tọju awọn asami `cache_control` onibara ni awọn ibeere kika-kika OpenAI, fun awọn ọna oke ti o gba wọn gẹgẹbi LiteLLM tabi awọn aṣoju ibaramu Anthropic. O wa ni pipa nipasẹ aiyipada. OpenAI-ibaramu awọn isopọ tun ni o ni dasibodu, bi** Kaṣe iṣakoso passthrough** ninu awọn Fikun-un ati Ṣatunkọ awọn ibaraẹnisọrọ asopọ. Aṣayan yẹn ko to lori ara rẹ. Pẹlu** Iṣakoso kaṣe onibara** lori aifọwọyi (aiyipada), awọn asami wa ni ipamọ fun awọn ibeere koodu Claude nikan, ati pe nikan nigbati asopọ tun ṣeto `cache.supportsPromptCaching` si `true`, bi ninu apẹẹrẹ ni isalẹ. Lati tọju wọn fun gbogbo alabara, lọ kuro ni irekọja lori ati ṣeto** Iṣakoso kaṣe onibara** si** Fipamọ nigbagbogbo** . `PUT` rọpo gbogbo ohun `cache`, nitorina fi awọn bọtini mejeeji ranṣẹ.
 
 ```json
 {
@@ -903,9 +903,9 @@ Tunto nipasẹ** Dasibodu → Eto → afisona** . Dasibodu naa ṣafihan awọn 
 | **P2C (Agbara ti Aṣayan Meji)** | Yan awọn akọọlẹ laileto 2 ati awọn ipa-ọna si alara lile ọkan awọn iwọntunwọnsi — pẹlu akiyesi ilera |
 | **Laileto**                     | Laileto yan iroyin kan fun ibeere kọọkan nipa lilo Fisher-Yates Daarapọmọra                          |
 | **Ti o kere julọ Lo**           | Awọn ipa ọna si akọọlẹ pẹlu akọbi `lastUsedAt` timestamp, pinpin ijabọ boṣeyẹ                        |
-| **Iṣapeye idiyele**             | Awọn ipa ọna si akọọlẹ pẹlu iye ayo to kere julọ, iṣapeye fun awọn olupese ti o kere julọ            |
+| **Iṣapeye idiyele**             | Awọn ipa-ọna si akọọlẹ pẹlu iye ayo to kere julọ, iṣapeye fun awọn olupese ti o kere julọ            |
 
-**To ti ni ilọsiwaju konbo ati auto ogbon** (atunto fun konbo tabi nipasẹ `auto/*` ìpele — wo [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
+**To ti ni ilọsiwaju konbo ati auto ogbon** (atunto fun konbo tabi nipasẹ `auto/*` prefixes — wo [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
 - `priority` — aṣẹ ti o muna, kii ṣe iyipo-robins
 - `weighted` — ijabọ ipin nipasẹ awọn iwuwo awoṣe-kọọkan
@@ -920,7 +920,7 @@ Tunto nipasẹ** Dasibodu → Eto → afisona** . Dasibodu naa ṣafihan awọn 
 
 #### Akọsori Ikoni Alalepo Ita
 
-Fun ijora igba ita (fun apẹẹrẹ, awọn aṣoju Claude Code/Codex lẹhin awọn aṣoju yiyipada), firanṣẹ:
+Fun ijora igba ita (fun apẹẹrẹ, awọn aṣoju Claude Code/Codex lẹhin awọn aṣoju iyipada), firanṣẹ:
 
 ```http
 X-Session-Id: your-session-key
@@ -947,7 +947,7 @@ Wildcards ṣe atilẹyin `*` (awọn ohun kikọ eyikeyi) ati `?` (ohun kikọ 
 
 #### Awọn ẹwọn Fallback
 
-Ṣe alaye awọn ẹwọn ipadasẹhin agbaye ti o waye lori gbogbo awọn ibeere:
+Ṣetumo awọn ẹwọn isubu agbaye ti o waye lori gbogbo awọn ibeere:
 
 ```
 Chain: production-fallback
@@ -962,7 +962,7 @@ Chain: production-fallback
 
 Eyi ni awọn apẹẹrẹ apẹẹrẹ fun apapọ ọpọlọpọ awọn olupese ati ipa ọna laarin wọn ni OmniRoute:
 
-#### 1. Aṣoju Ifaminsi Konbo: Idiye-giga-Opin pẹlu Cost/Speed Fallback
+#### 1. Aṣoju Ifaminsi Konbo: Idiye ipari-giga pẹlu Cost/Speed Fallback
 
 Apẹrẹ fun awọn aṣoju ifaminsi (OpenCode, koodu Claude, Cursor, Cline). Awọn ipa ọna ni ibẹrẹ si awọn awoṣe ero iwaju, ja bo pada si awọn awoṣe ifaminsi iyara lori irẹwẹsi ipin tabi awọn aṣiṣe.
 
@@ -1030,7 +1030,7 @@ OmniRoute ṣe imuse resilience ipele olupese pẹlu awọn paati marun:
 
 2. **Itutu Asopọmọra** — Per-auth-Iru iṣeto ni fun asopọ ẹyọkan lẹhin awọn ikuna atunyan:
    - **Mimọ Cooldown** — Ferese itutu agbaiye aiyipada fun awọn ikuna oke ti o ṣee tun gbiyanju
-   - **Lo Awọn Italolobo Tun gbiyanju ni oke** — Bọla `Retry-After` alaṣẹ tabi tun awọn amọran to nigba ti a pese
+   - **Lo Awọn Italolobo Tun gbiyanju ni oke** — Bọla fun `Retry-After` alaṣẹ tabi tun awọn amọran to nigba ti a pese
    - **Max Backoff Igbesẹ** — Ipele ifẹhinti ipari ti o pọju fun awọn ikuna leralera
 3. **Olupese Circuit Fifọ** — Tọpa awọn ikuna olupese lati opin-si-opin, samisi olupese ti o bajẹ ni iloro ikilọ ti iṣeto, o si ṣii fifọ nigbati o ba ti de opin ikuna atunto:
    - **Ibalẹ Ibalẹ** — Awọn ikuna olupese itẹlera ṣaaju titẹ `DEGRADED`
@@ -1096,9 +1096,9 @@ Oju-iwe eto ti ṣeto sinu** 7 awọn taabu** fun irọrun lilọ kiri:
 | **Gbogboogbo**         | Awọn irinṣẹ ibi ipamọ eto, ihuwasi aiyipada, hihan oju eefin Endpoint                                                                                     |
 | **Ifarahan**           | Awọn idari akori (light/dark/system), hihan ẹgbẹ ẹgbẹ, awọn iyipada nronu fun awọn kaadi eefin Cloudflare/Tailscale/ngrok                                 |
 | **AI**                 | Isuna ero (passthrough / auto-strip / custom / adaptive — see [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), eto eto agbaye, awọn iṣiro kaṣe kiakia        |
-| **Aabo**               | awọn eto Login/Password, Iṣakoso Wiwọle IP, API auth fun `/models`, Idilọwọ Olupese, oluso abẹrẹ kiakia                                                   |
+| **Aabo**               | eto Login/Password, Iṣakoso Wiwọle IP, API auth fun `/models`, Dina olupese, oluso abẹrẹ kiakia                                                           |
 | **Ipa ọna**            | Ilana ipa-ọna agbaye (Fikun akọkọ / Yika Robin / P2C / ID / Lilo ti o kere ju / Iṣapeye idiyele), inagijẹ awoṣe kaadi, awọn ẹwọn isubu, awọn abawọn konbo |
-| **Resilience**         | Beere isinyi, itutu asopọ asopọ, atunto fifọ olupese, ati ihuwasi iduro-fun-itutu                                                                         |
+| **Resilience**         | Beere isinyi, itutu asopọ asopọ, atunto fifọ olupese, ati ihuwasi idaduro-duro                                                                            |
 | **To ti ni ilọsiwaju** | Iṣeto aṣoju agbaye (HTTP/SOCKS5), aṣoju aṣoju olupese fun agbekọja                                                                                        |
 
 Gbogboogbo ko ṣe ẹda-iwe kika-nikan ati awọn akọsilẹ kaṣe mọ. Idaduro aaye data ati awọn eto iṣapeye ti wa ni idaduro nipasẹ `/api/settings/database`; imukuro kaṣe afọwọṣe nlo `DELETE /api/cache`. Ibeere ati awọn bọtini awọn ila iwe aṣoju jẹ iṣakoso nipasẹ `CALL_LOGS_TABLE_MAX_ROWS` ati `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1190,7 +1190,7 @@ Awọn ọna kika ohun ti o ni atilẹyin fun kikọ silẹ: `mp3`, `wav`, `m4a`
 | **Ti o kere julọ-Lo** | Awọn ipa ọna si awoṣe pẹlu awọn ibeere aipẹ diẹ (nlo awọn metiriki konbo) |
 | **Iṣapeye iye owo**   | Awọn ọna si awoṣe ti o wa lawin (nlo tabili idiyele)                      |
 
-Awọn aipe konbo agbaye le ṣeto sinu** Dasibodu → Eto → afisona → Konbo aiyipada** . Awọn akoko ibi-afẹde Konbo jogun akoko akoko ibeere lọwọlọwọ nipasẹ aiyipada. Lo** Akoko ibi-afẹde (awọn iṣẹju-aaya)** lori awọn aseku konbo tabi konbo ẹni kọọkan nikan nigbati opin ibi-afẹde kukuru kan yẹ ki o fa ipadasẹhin yiyara.
+Awọn aipe konbo agbaye le ṣeto sinu** Dasibodu → Eto → afisona → Konbo aiyipada** . Awọn akoko ibi-afẹde Konbo jogun akoko akoko ibeere lọwọlọwọ nipasẹ aiyipada. Lo** Akoko ibi-afẹde (awọn iṣẹju-aaya)** lori awọn aseku konbo tabi konbo kọọkan nikan nigbati opin ibi-afẹde kukuru kan yẹ ki o fa ipadabọ yiyara.
 
 Awọn iṣapeye konbo airi-idairi ti wa ni ijade. Fi silẹ** Awọn iṣapeye aipe-odo** alaabo lati ṣe idiwọ awọn ẹya airi wọnyi lati awọn ibi-afẹde ipadasẹhin ere-ije, fo awọn ibi-afẹde ti o da lori itan-akọọlẹ TTFT, tabi titẹkuro awọn ibeere isubu; muu jẹ ki o ngbanilaaye hedging tunto, awọn fo TTFT asọtẹlẹ, ati funmorawon fallback ti n ṣiṣẹ lati ṣowo iṣotitọ routing/request fun airi iru kekere.
 
@@ -1207,7 +1207,7 @@ Wiwọle nipasẹ** Dasibodu → Health** . Akopọ ilera eto akoko gidi pẹlu 
 | **Ipo System**                 | Akoko ipari, ẹya, lilo iranti, ilana data                           |
 | **Ilera Olupese**              | Olupese agbaye onipin-ajo akoko asiko isise                         |
 | **Awọn idiwọn Oṣuwọn**         | Awọn itutu asopọ asopọ ti nṣiṣe lọwọ fun akọọlẹ pẹlu akoko to ku    |
-| **Awọn titiipa ti nṣiṣe lọwọ** | Awọn titiipa awoṣe-dopin ti nṣiṣe lọwọ ati awọn imukuro igba diẹ    |
+| **Awọn titiipa ti nṣiṣe lọwọ** | Awọn titiipa awoṣe dopin ti nṣiṣe lọwọ ati awọn imukuro igba diẹ    |
 | **Kaṣe Ibuwọlu**               | Awọn iṣiro kaṣe idinkukuro (awọn bọtini ti nṣiṣe lọwọ, oṣuwọn lilu) |
 | **Lairi Telemetry**            | akopọ lairi p50/p95/p99 fun olupese                                 |
 
@@ -1366,7 +1366,7 @@ Wo [API_REFERENCE.md](../reference/API_REFERENCE.md) fún àkójọ endpoint kí
 
 ## 💻 Ti abẹnu CLI
 
-OmniRoute gbejade CLI inu (`omniroute …`) fun iṣeto, awọn iwadii aisan, ati iṣakoso akoko asiko. Eyi ni** yato si oju-iwe "CLI Tools" ninu dasibodu naa** , eyiti o ṣe atunto CLIs ẹni-kẹta ( koodu Claude, Cursor, Codex, Cline, …) ki wọn le ba OmniRoute sọrọ.
+OmniRoute gbejade CLI inu (`omniroute …`) fun iṣeto, awọn iwadii aisan, ati iṣakoso akoko asiko. Eyi ni** yato si oju-iwe "CLI Tools" ninu dasibodu naa** , eyiti o tunto CLIs ẹni-kẹta ( koodu Claude, Cursor, Codex, Cline, …) ki wọn le ba OmniRoute sọrọ.
 
 ```bash
 omniroute setup                    # Interactive wizard (password, providers, combos)

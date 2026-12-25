@@ -732,12 +732,12 @@ Vai izmantojiet informācijas paneli:** Providers → [Provider] → Custom Mode
 
 Piezīmes:
 
-- OpenRouter un OpenAI/Anthropic-compatible pakalpojumu sniedzēji tiek pārvaldīti no** Pieejamie modeļi** tikai. Manuāli pievienojiet, importējiet un sinhronizējiet visu, kas atrodas tajā pašā pieejamo modeļu sarakstā, tāpēc šiem pakalpojumu sniedzējiem nav atsevišķas pielāgoto modeļu sadaļas.
+- OpenRouter un OpenAI/Anthropic-compatible pakalpojumu sniedzēji tiek pārvaldīti no** Pieejamie modeļi** tikai. Manuāla pievienošana, importēšana un automātiska sinhronizēšana visu zemi vienā pieejamo modeļu sarakstā, tāpēc šiem pakalpojumu sniedzējiem nav atsevišķas pielāgoto modeļu sadaļas.
 - The** Pielāgoti modeļi** sadaļa ir paredzēta pakalpojumu sniedzējiem, kuri neatklāj pārvaldīto pieejamo modeļu importēšanu.
 
 ### Iebūvēts Anthropic ar pielāgotu ziņojumu galapunktu
 
-Lai nosūtītu iebūvēto**Anthropic** API atslēgas savienojums caur vārteju, rediģējiet savienojumu, izvēlieties** Papildu: ignorēt bāzes URL** un ievadiet vārtejas pilno ziņojumu galapunktu, piemēram `https://gateway.example/v1/messages?deployment=blue`. OmniRoute izmanto šo URL pieprasījumiem un savienojuma pārbaudei. Tas pievieno `beta=true` tikai tad, ja vaicājumam nav `beta` parametra, un pārējā vaicājuma daļa tiek atstāta uzrakstīta, tāpēc parakstīts URL turpina darboties. URL, kas netiek parsēts vai kas nav `http` vai `https`, neizpilda pieprasījumu, nevis atgriežas uz `api.anthropic.com`.
+Lai nosūtītu iebūvēto**Anthropic** API atslēgas savienojums, izmantojot vārteju, rediģējiet savienojumu, izvēlieties** Papildu: ignorēt bāzes URL** un ievadiet vārtejas pilno ziņojumu galapunktu, piemēram `https://gateway.example/v1/messages?deployment=blue`. OmniRoute izmanto šo URL pieprasījumiem un savienojuma pārbaudei. Tas pievieno `beta=true` tikai tad, ja vaicājumam nav `beta` parametra, un pārējā vaicājuma daļa tiek atstāta uzrakstīta, tāpēc parakstīts URL turpina darboties. URL, kas netiek parsēts vai kas nav `http` vai `https`, neizpilda pieprasījumu, nevis atgriežas uz `api.anthropic.com`.
 
 Galapunkts attiecas tikai uz API taustiņiem. Claude OAuth marķieris (`sk-ant-oat…`) šajā savienojumā saglabā paša Anthropic galapunktu. Iestatīšanas pilnvaras pieder Claude koda nodrošinātājam, skatiet [sadaļu Claude kods ar `claude setup-token` pilnvaru](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
@@ -770,7 +770,7 @@ Izvēlieties atšķirīgu prefiksu (`mygw`, `acme-proxy`). Ja pieprasījumi piel
 
 - `toolNameMaxLength` (vesels skaitlis, 1–1024) — ar OpenAI tērzēšanas formātu saderīgiem savienojumiem, kuru vārteja noraida garus rīku nosaukumus. Garāki vārdi tiek nosūtīti kā īsi aizstājvārdi un atjaunoti atbildē. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go un Muse Code jau ir aizstājvārdi, kas pārsniedz 64 rakstzīmes bez iestatījuma. Savienojuma vērtība aizstāj Azure OpenAI /Azure AI Foundry noklusējuma (Azure savienojums aiz stingrākas vārtejas) un nosaka ierobežojumu pielāgotam saderīgam mezglam; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go un Muse Code saglabā savu reģistra ierobežojumu un ignorē to.
 - `quotaEndpoint` — vārtejas quota/credits galapunkts, izlasiet informācijas paneļa kvotu joslu un kvotām atbilstošu maršrutēšanu. Darbojas gan ar OpenAI, gan ar Anthropic saderīgajiem savienojumiem; pilna forma ir dokumentēta `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: iestatiet to uz `"openai-format"`, lai saglabātu klienta `cache_control` marķierus OpenAI formāta pieprasījumos augšējiem avotiem, kas tos pieņem, piemēram, LiteLLM vai ar Anthropic saderīgiem starpniekserveriem. Pēc noklusējuma tas ir izslēgts. Ar OpenAI saderīgiem savienojumiem tas ir pieejams arī informācijas panelī, kā** Kešatmiņas kontroles caurlaide** savienojuma pievienošanas un rediģēšanas dialoglodziņos. Ar šo iespēju vien nepietiek. Ar** Klienta kešatmiņas kontrole** automātiskā režīmā (noklusējums) marķieri tiek saglabāti tikai Claude koda pieprasījumiem un tikai tad, ja savienojums arī iestata `cache.supportsPromptCaching` uz `true`, kā parādīts tālāk esošajā piemērā. Lai tos paturētu katram klientam, izvēlieties** Vienmēr saglabājiet** vietā. `PUT` aizstāj visu `cache` objektu, tāpēc nosūtiet abas atslēgas.
+- `cache.cacheControlPassthrough`: iestatiet to uz `"openai-format"`, lai saglabātu klienta `cache_control` marķierus OpenAI formāta pieprasījumos augšējiem avotiem, kas tos pieņem, piemēram, LiteLLM vai ar Anthropic saderīgiem starpniekserveriem. Pēc noklusējuma tas ir izslēgts. Ar OpenAI saderīgiem savienojumiem tas ir pieejams arī informācijas panelī, kā** Kešatmiņas kontroles caurlaide** savienojuma pievienošanas un rediģēšanas dialoglodziņos. Ar šo iespēju vien nepietiek. Ar** Klienta kešatmiņas kontrole** automātiskā režīmā (noklusējums) marķieri tiek saglabāti tikai Claude koda pieprasījumiem un tikai tad, ja savienojums arī iestata `cache.supportsPromptCaching` uz `true`, kā parādīts tālāk esošajā piemērā. Lai tos saglabātu katram klientam, atstājiet caurlaidi ieslēgtu un iestatiet** Klienta kešatmiņas kontrole** uz** Vienmēr saglabājiet** . `PUT` aizstāj visu `cache` objektu, tāpēc nosūtiet abas atslēgas.
 
 ```json
 {
@@ -897,7 +897,7 @@ Piekļuve, izmantojot** Informācijas paneļa → tulkotājs** . Atkļūdojiet u
 
 Konfigurēt, izmantojot** Informācijas panelis → iestatījumi → maršrutēšana** . Informācijas panelī ir redzamas sešas visbiežāk izmantotās stratēģijas; kombinācijas un automātiskais maršrutētājs iekšēji atbalsta plašāku komplektu.
 
-**Informācijas panelī redzamās stratēģijas (konta līmeņa maršrutēšana):**
+**Informācijas panelī redzamas stratēģijas (konta līmeņa maršrutēšana):**
 
 | stratēģija                  | Apraksts                                                                                                  |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -1012,7 +1012,7 @@ omniroute combo create free-stack \
 
 Specializētu redzes modeļu savienošana pārī ar ātrdarbīgu teksta ģenerēšanu darbplūsmām, kas ietver attēlu izpratni un koda ģenerēšanu.
 
-- **Raksts** : `Priority` kombinācija, kurā vispirms ir uzskaitīti modeļi ar redzi, bet pēdējais ir augstas caurlaidības text/code modelis.
+- **Raksts** : `Priority` kombinācija, kurā vispirms ir uzskaitīti modeļi ar redzi, bet pēdējais ir augstas caurlaidspējas text/code modelis.
 - **Modeļi** :
   1. `gemini/gemini-2.5-pro` (spēcīga image/multimodal izpratne)
   2. `openai/gpt-4o` (līdzsvarota redze un instrumentu izmantošana)
@@ -1033,7 +1033,7 @@ OmniRoute ievieš nodrošinātāja līmeņa noturību ar pieciem komponentiem:
 
 2. **Savienojuma dzesēšana** — Per-auth tipa konfigurācija vienam savienojumam pēc atkārtotām kļūmēm:
    - **Bāzes dzesēšana** — Noklusējuma atdzišanas logs atkārtoti izmēģināmām augšupējām kļūmēm
-   - **Izmantojiet ieteikumus Augšupējā mēģinājuma atkārtot** — ievēro autoritatīvus `Retry-After` vai atiestatīšanas ieteikumus, ja tie tiek nodrošināti
+   - **Izmantojiet Upstream Retry Hints** — ievēro autoritatīvus `Retry-After` vai atiestatīšanas ieteikumus, ja tie tiek nodrošināti
    - **Maksimālie atkāpšanās soļi** — Maksimālais eksponenciālais atkāpšanās līmenis atkārtotām kļūmēm
 3. **Pakalpojumu sniedzēja ķēdes pārtraucējs** — izseko pakalpojumu sniedzēja kļūmes no gala līdz galam, atzīmē pakalpojumu sniedzēju, kas ir degradēts pie konfigurētā brīdinājuma sliekšņa, un atver slēdzi, kad tiek sasniegts konfigurētais kļūmju slieksnis:
    - **Degradācijas slieksnis** — Secīgas pakalpojumu sniedzēja kļūmes pirms `DEGRADED` ievadīšanas
@@ -1094,17 +1094,17 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 Iestatījumu lapa ir sakārtota šādi** 7 cilnes** ērtai navigācijai:
 
-| Tab              | Saturs                                                                                                                                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ģenerālis**    | Sistēmas krātuves rīki, noklusējuma darbība, galapunkta tuneļa redzamība                                                                                                                                       |
-| **Izskats**      | Motīvu vadīklas (light/dark/system), sānjoslas redzamība, paneļa pārslēgi Cloudflare/Tailscale/ngrok tuneļa kartēm                                                                                             |
-| **AI**           | Pārdomāts budžets (passthrough / auto-stripp / custom / adaptive — sk. [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globāla sistēmas uzvedne, tūlītēja kešatmiņas statistika                                  |
-| **Drošība**      | Login/Password iestatījumi, IP piekļuves kontrole, API autentifikācija `/models`, pakalpojumu sniedzēja bloķēšana, tūlītējas iesmidzināšanas aizsargs                                                          |
-| **Maršrutēšana** | Globālā maršrutēšanas stratēģija (Fill First / Round Robin / P2C / Nejaušs / Vismazāk lietots / Optimizēts izmaksas), aizstājējzīmju modeļu aizstājvārdi, atkāpšanās ķēdes, kombinētie noklusējuma iestatījumi |
-| **Izturība**     | Pieprasīt rindu, savienojuma atdzišanu, pakalpojumu sniedzēja pārtraucēja konfigurāciju un gaidīšanas darbību                                                                                                  |
-| **Papildu**      | Globālā starpniekservera konfigurācija (HTTP/SOCKS5), katra nodrošinātāja starpniekservera ignorēšana                                                                                                          |
+| Tab              | Saturs                                                                                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ģenerālis**    | Sistēmas krātuves rīki, noklusējuma darbība, galapunkta tuneļa redzamība                                                                                                                                         |
+| **Izskats**      | Motīvu vadīklas (light/dark/system), sānjoslas redzamība, paneļa pārslēgšanas slēdži Cloudflare/Tailscale/ngrok tuneļa kartēm                                                                                    |
+| **AI**           | Pārdomāts budžets (passthrough / auto-stripp / custom / adaptive — sk. [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globāla sistēmas uzvedne, tūlītēja kešatmiņas statistika                                    |
+| **Drošība**      | Login/Password iestatījumi, IP piekļuves kontrole, API autentifikācija `/models`, pakalpojumu sniedzēja bloķēšana, tūlītējas iesmidzināšanas aizsargs                                                            |
+| **Maršrutēšana** | Globālā maršrutēšanas stratēģija (Fill First / Round Robin / P2C / Nejaušs / Vismazāk izmantots / Optimizēts izmaksas), aizstājējzīmju modeļu aizstājvārdi, atkāpšanās ķēdes, kombinētie noklusējuma iestatījumi |
+| **Izturība**     | Pieprasīt rindu, savienojuma atdzišanu, pakalpojumu sniedzēja pārtraucēja konfigurāciju un darbības gaidīšanas atdzišanu                                                                                         |
+| **Papildu**      | Globālā starpniekservera konfigurācija (HTTP/SOCKS5), katra nodrošinātāja starpniekservera ignorēšana                                                                                                            |
 
-Vispārīgi vairs nedublē tikai lasāmas reģistrēšanas un kešatmiņas piezīmes. Datu bāzes saglabāšanas un optimizācijas iestatījumi tiek saglabāti, izmantojot `/api/settings/database`; manuāla kešatmiņas tīrīšana izmanto `DELETE /api/cache`. Pieprasījumu un starpniekservera žurnāla rindu vāciņus kontrolē `CALL_LOGS_TABLE_MAX_ROWS` un `PROXY_LOGS_TABLE_MAX_ROWS`.
+General vairs nedublē tikai lasāmas reģistrēšanas un kešatmiņas piezīmes. Datu bāzes saglabāšanas un optimizācijas iestatījumi tiek saglabāti, izmantojot `/api/settings/database`; manuāla kešatmiņas tīrīšana izmanto `DELETE /api/cache`. Pieprasījumu un starpniekservera žurnāla rindu vāciņus kontrolē `CALL_LOGS_TABLE_MAX_ROWS` un `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1197,7 +1197,7 @@ Var iestatīt globālos kombinētos noklusējuma iestatījumus** Informācijas p
 
 Nulles latentuma kombinēto optimizāciju var izvēlēties. Aiziet** Nulles latentuma optimizācija** atspējoti, lai novērstu šo latentuma funkciju sacīkšu ar atkāpšanās mērķiem, mērķu izlaišanu, pamatojoties uz TTFT vēsturi, vai atkāpšanās pieprasījumu saspiešanu; Iespējojot to, tiek nodrošināta konfigurēta riska ierobežošana, paredzamās TTFT izlaišanas un proaktīva atkāpšanās saspiešana, lai routing/request precizitāti mainītu uz mazāku aizture latentumu.
 
-Atspējot** Pamatojuma pilnvaras buferis** kad augšupējie pakalpojumu sniedzēji pieprasa stingrus `max_tokens` / `maxOutputTokens` ierobežojumus. Ja tas ir iespējots, kombinētā maršrutēšana tikai palielina argumentācijas modeļa brīvību modeļiem ar zināmu izvades ierobežojumu un atstāj klienta pilnvaras ierobežojumu nemainīgu, ja drošā bufera vērtība pārsniegtu šo ierobežojumu. Ja klienta ierobežojums jau pārsniedz zināmo maksimālo robežu, OmniRoute piespiež to līdz šim ierobežojumam pirms augšupējā pieprasījuma nosūtīšanas.
+Atspējot** Pamatojuma pilnvaras buferis** kad augšupējie pakalpojumu sniedzēji pieprasa stingrus `max_tokens` / `maxOutputTokens` ierobežojumus. Ja tas ir iespējots, kombinētā maršrutēšana tikai palielina argumentācijas modeļa brīvību modeļiem ar zināmu izvades ierobežojumu un atstāj klienta pilnvaras ierobežojumu nemainīgu, ja drošā bufera vērtība pārsniegtu šo ierobežojumu. Ja klienta ierobežojums jau pārsniedz zināmo ierobežojumu, OmniRoute piespiež to līdz šim ierobežojumam pirms augšupējā pieprasījuma nosūtīšanas.
 
 ---
 

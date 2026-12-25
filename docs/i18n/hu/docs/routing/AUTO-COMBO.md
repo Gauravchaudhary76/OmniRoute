@@ -358,14 +358,15 @@ Az opció csak a sorrendet módosítja. Soha nem emeli meg a kliens `max_tokens`
 - Az OpenAI-formátumú kérés egy Claude-formátumú célhoz megy, numerikus gondolkodási költségvetéssel. A fordító hozzáadja ezt a költségvetést `max_tokens` hoz, a cél felső határáig (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` a kért érték fölé van állítva. OmniRoute ezután felemeli `max_tokens` arra a padlóra, egészen a célpont mennyezetéig.
 
-Négy dolog korlátozza a változást:
+Öt dolog korlátozza a változást:
 
 - A csak kvóta kimerülése esetén előrelépésre kitűzött cél megtartja a helyét, későbbi cél nem lép elő.
 - A `weighted` kombóban az a cél, amelynek lépésének súlya `0` soha nem halad előre. Tartalék marad.
 - Az ismeretlen kontextusablakkal rendelkező cél soha nem halad át olyanon, amelyről ismert, hogy illeszkedik.
+- Egyetlen cél sem kerül át egyik kontextuscsoportból a másikba. Ha a kérés a becslések szerint meghaladja a cél ismert kontextuskorlátját, a tárolt kontextusfelülbírálással rendelkező illesztési célok olyan csoportot alkotnak, amely a csak katalógusban lévők előtt marad, még akkor is, ha nincs kimeneti hely. `priority` és `auto` csak akkor osztja fel a csoportokat, ha a becslés meghaladja a manuális kontextus-felülírást, de legfeljebb annak ötszöröse (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` megtartja a mentett sorrendet.
 
-Az opciónak nincs hatása `round-robin`, `jev`, `fusion` és `pipeline` kombinációkban. Nem rendezi át a `nestedComboMode: "execute"` vel beágyazott kombinációt futtató kombó bejegyzéseit sem; a beágyazott kombó a saját beállítását követi. Az olyan stratégiákban, mint `cost-optimized`, `least-used` és `random`, a prompt-cache affinitás később fut, és újra átrendezheti a célokat.
+Az opciónak nincs hatása `round-robin`, `jev`, `fusion` és `pipeline` kombinációkban. Nem rendezi át a `nestedComboMode: "execute"` vel beágyazott kombinációt futtató kombó bejegyzéseit sem; a beágyazott kombó a saját beállítását követi. Az olyan stratégiákban, mint `cost-optimized`, `least-used` és `random`, a prompt-cache affinitás később fut, és újra átrendezheti a célokat. `context-relay` -ben ez csak akkor történik meg, ha az ügyfél `prompt_cache_key` küld, a legfelső szinten vagy `metadata` ban (`open-sse/services/combo/targetResolution.ts`).
 
 Külön, ha `evalRouting` engedélyezve van, a jogosult legutóbbi értékelési eredmények átrendezhetik a célokat a kompatibilitási szűrő lefutása előtt.
 
@@ -398,7 +399,7 @@ Az opcionális `config.agenticOrchestration.contextCompaction` külön hasznos t
 }
 ```
 
-Ezek az operátor által kiválasztott soros JSON karakter-költségvetések, nem jogkivonat-kontextusablakok vagy garantált upstream korlátok. A pontos modell IDs felülírja az alapértelmezettet. A küszöbérték felett a tömörítés eltávolítja az azonos szerszámdefiníciókat, kivonattal levágja a túlméretezett szerszámleírásokat, és eltávolítja a régi teljes előzménycsoportokat a célarány felé. Megőrzi system/developer utasításokat, a legújabb felhasználói kérést, az utolsó szerszámkört, beleértve a párhuzamos calls/results, és Gemini vezető útválasztási utasítását. A legfelső szintű utasítások és a szerszámbeállítások megmaradnak. Egy kihagyásjelző rögzíti az eltávolított előzményeket; ez determinisztikus vágás, nem szemantikai összefoglalás. Ha a rögzített kontextus továbbra is meghaladja a költségvetést, a kérés 413-at ad vissza, mielőtt kapcsolatba lépne a modellel. Ha a tömörítés le van tiltva vagy a küszöb alatt van, a kérés változatlan formában halad át.
+Ezek az operátor által kiválasztott soros JSON karakter-költségkeretek, nem jogkivonat-kontextusablakok vagy garantált upstream korlátok. A pontos modell IDs felülírja az alapértelmezettet. A küszöbérték felett a tömörítés eltávolítja az azonos szerszámdefiníciókat, kivonattal levágja a túlméretezett szerszámleírásokat, és eltávolítja a régi teljes előzménycsoportokat a célarány felé. Megőrzi system/developer utasításokat, a legújabb felhasználói kérést, az utolsó szerszámkört, beleértve a párhuzamos calls/results, és Gemini vezető útválasztási utasítását. A legfelső szintű utasítások és a szerszámbeállítások megmaradnak. Egy kihagyásjelző rögzíti az eltávolított előzményeket; ez determinisztikus vágás, nem szemantikai összefoglalás. Ha a rögzített kontextus továbbra is meghaladja a költségvetést, a kérés 413-at ad vissza, mielőtt kapcsolatba lépne a modellel. Ha a tömörítés le van tiltva vagy a küszöb alatt van, a kérés változatlan formában halad át.
 
 Az eszköz-eredmény folytatásoknál OmniRoute akkor is leállítja a végrehajtást, ha két egymást követő befejezett kör változatlan eredménnyel ismétli meg ugyanazt az eszközhívást, vagy ha két egymást követő körben minden kifejezetten megjelölt eredmény sikertelen volt. A megváltozott eredmények lehetővé teszik az ismételt hívást (például lekérdezést). Az őr új felhasználói kérésre alaphelyzetbe áll, egy körbe csoportosítja a párhuzamos hívásokat, és támogatja Anthropic, a chat-befejezéseket, a válaszokat és Gemini előzményeket. A tervező megkapja az indoklást, és övé a végső válasz akkor is, ha újabb eszközkört kér.
 

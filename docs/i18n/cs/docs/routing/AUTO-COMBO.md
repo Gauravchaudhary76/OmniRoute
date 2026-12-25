@@ -310,14 +310,15 @@ Možnost pouze změní pořadí. Nikdy nezvýší `max_tokens` klienta, takže s
 - Požadavek ve formátu OpenAI směřuje k cíli ve formátu Claude s rozpočtem na numerické myšlení. Překladatel přidá tento rozpočet do `max_tokens`, až do stropu cíle (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` je nastaveno nad požadovanou hodnotu. OmniRoute poté zvedne `max_tokens` na toto patro až ke stropu cíle.
 
-Změnu omezují čtyři věci:
+Změnu omezuje pět věcí:
 
 - Cíl nastavený na postup pouze po vyčerpání kvóty si udržuje své místo a žádný pozdější cíl se před ním nepohne.
 - V kombinaci `weighted` cíl, jehož krok má váhu `0` nikdy neposune dopředu. Zůstává záložní.
 - Cíl s neznámým kontextovým oknem nikdy neprojde tím, o kterém je známo, že se hodí.
+- Žádný cíl se nepřesouvá z jedné kontextové skupiny do druhé. Když se odhaduje, že požadavek překročí známý kontextový limit cíle, přizpůsobení cílů s uloženým kontextovým přepsáním vytvoří skupinu, která zůstane před těmi, které jsou pouze v katalogu, i když nezbude žádný výstupní prostor. `priority` a `auto` rozdělují skupiny pouze tehdy, když je odhad vyšší než ruční přepsání kontextu, ale ne více než pětinásobek (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` uchovává uloženou objednávku.
 
-Tato možnost nemá žádný účinek v kombinacích `round-robin`, `jev`, `fusion` a `pipeline`. Také nezmění pořadí položek komba, které spouští vnořené kombo s `nestedComboMode: "execute"`; vnořené kombo má své vlastní nastavení. Ve strategiích jako `cost-optimized`, `least-used` a `random` se afinita rychlé mezipaměti spustí později a může znovu změnit pořadí cílů.
+Tato možnost nemá žádný účinek v kombinacích `round-robin`, `jev`, `fusion` a `pipeline`. Také nezmění pořadí položek komba, které spouští vnořené kombo s `nestedComboMode: "execute"`; vnořené kombo má své vlastní nastavení. Ve strategiích jako `cost-optimized`, `least-used` a `random` se afinita rychlé mezipaměti spustí později a může znovu změnit pořadí cílů. V `context-relay` se to stane pouze tehdy, když klient odešle `prompt_cache_key`, na nejvyšší úrovni nebo v `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Samostatně, pokud je povoleno `evalRouting`, mohou vhodné výsledky nedávného hodnocení změnit pořadí cílů před spuštěním filtru kompatibility.
 
@@ -354,7 +355,7 @@ Jedná se o serializované rozpočty znaků JSON vybrané operátorem, nikoli ko
 
 U pokračování s výsledkem nástroje OmniRoute také zastaví provádění, když dvě po sobě jdoucí dokončená kola opakují stejná volání nástroje s nezměněnými výsledky, nebo když každý explicitně označený výsledek ve dvou po sobě jdoucích kolech selhal. Změněné výsledky umožňují opakované volání (například dotazování). Strážce se resetuje na nový požadavek uživatele, seskupuje paralelní hovory do jednoho kola a podporuje Anthropic, dokončení chatu, odpovědi a historii Gemini. Plánovač obdrží důvod a vlastní konečnou odpověď, i když požaduje další kolo nástroje.
 
-Další modely po druhém cíli jsou objednány zálohy exekutorů. Neúspěšná odezva HTTP nebo výjimka přenosu postoupí k dalšímu spouštěcímu programu, který nese stejné rozhodnutí plánovače a nativní nástroje, ale vlastní krok a vyřešené připojení daného spouštěče. První úspěšná odpověď je vrácena beze změny, včetně streamování SSE ; selhání po úspěšném spuštění streamu zde nelze opakovat. Pokud selžou všechny exekutory, vrátí se poslední selhání. Klient přeruší zastavení odeslání.
+Další modely po druhém cíli jsou objednány zálohy exekutorů. Neúspěšná odezva HTTP nebo výjimka přenosu postoupí k dalšímu spouštěcímu programu, který nese stejné rozhodnutí plánovače a nativní nástroje, ale vlastní krok a vyřešené připojení daného spouštěče. První úspěšná odpověď je vrácena beze změny, včetně streamování SSE ; selhání po úspěšném spuštění streamu zde nelze opakovat. Pokud selžou všechny exekutory, vrátí se poslední selhání. Klient přeruší odeslání.
 
 ```json
 {
@@ -402,13 +403,13 @@ Ve výchozím nastavení combo potvrdí cíl streamování v okamžiku, kdy jeho
 
 ### Obnovení střiženého streamu (přihlášení)
 
-Holdback výše řeší škrt během uvažování. Řez poté, co část odpovědi dorazila ke klientovi, je jiný případ: kombo jej může obnovit na dalším cíli.
+Holdback výše řeší škrt během uvažování. Řez poté, co se část odpovědi dostala ke klientovi, je jiný případ: kombo jej může obnovit na dalším cíli.
 
 - Potřebuje příznak funkce `COMBO_STREAM_CHECKPOINT_ENABLED` (výchozí** vypnuto** ), `resumeStreamFromCheckpoint: true` v kombech** vlastní** config a neprázdné `reasoningCheckpointProviders`; pouze pozdější cíl kótovaného poskytovatele může převzít. Nepotřebuje `retainReasoningBeforeAnswer`.
 - Rozsah je stejný jako pozastavení (streamování, dokončení chatu s jedním výběrem, historie prostého textu, žádná vázaná relace nebo připnutý model, sekvenční odesílání).
 - Jedna výměna na řez, povolená normálními branami, s použitím jednoho slotu `maxGlobalAttempts`. Musí odrážet přesnou kotvu z dodaného textu; klient pak obdrží pouze to, co následuje. Bez odpovídající kotvy nebo při jakémkoli selhání si klient ponechá svou předponu a získá původní selhání.
 
-Podrobnosti, limity a přednost před pokračováním stejného cíle: [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
+Podrobnosti, limity a přednost před pokračováním se stejným cílem: [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).
 
 ```json
 {

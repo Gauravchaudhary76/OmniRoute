@@ -375,14 +375,15 @@ Opcija mijenja samo redoslijed. Nikada ne podiže `max_tokens` klijenta, tako da
 - Zahtjev u OpenAI formatu ide do cilja u formatu Claude sa proračunom za numeričko razmišljanje. Prevoditelj dodaje taj budžet u `max_tokens`, do gornje granice cilja (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` je postavljen iznad tražene vrijednosti. OmniRoute zatim podiže `max_tokens` do tog poda, do plafona mete.
 
-Četiri stvari ograničavaju promjenu:
+Pet stvari ograničavaju promjenu:
 
 - Cilj postavljen da napreduje samo po iscrpljenju kvote zadržava svoje mjesto i nijedan kasniji cilj se ne pomiče ispred njega.
 - U `weighted` kombinaciji, meta čiji korak ima težinu `0` nikada se ne kreće naprijed. Ostaje rezervni.
 - Cilj sa nepoznatim kontekstnim prozorom nikada ne prolazi kroz onaj za koji se zna da odgovara.
+- Nijedan cilj se ne pomiče iz jedne kontekstne grupe u drugu. Kada se procijeni da zahtjev premašuje poznato ograničenje konteksta cilja, ciljevi uklapanja sa pohranjenim kontekstom nadjačavaju grupu koja ostaje ispred onih samo u katalogu, čak i bez izlazne prostorije. `priority` i `auto` dijele grupe samo kada je procjena iznad ručnog zaobilaženja konteksta, ali ne više od pet puta (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` čuva sačuvanu narudžbu.
 
-Opcija nema efekta u `round-robin`, `jev`, `fusion` i `pipeline` kombinacijama. Također ne mijenja redoslijed unosa kombinacije koja pokreće ugniježđenu kombinaciju sa `nestedComboMode: "execute"`; ugniježđena kombinacija slijedi vlastitu postavku. U strategijama kao što su `cost-optimized`, `least-used` i `random`, afinitet prompt-cache-a se pokreće kasnije i može ponovo poređati ciljeve.
+Opcija nema efekta u `round-robin`, `jev`, `fusion` i `pipeline` kombinacijama. Također ne mijenja redoslijed unosa kombinacije koja pokreće ugniježđenu kombinaciju sa `nestedComboMode: "execute"`; ugniježđena kombinacija slijedi vlastitu postavku. U strategijama kao što su `cost-optimized`, `least-used` i `random`, afinitet prompt-cache-a se pokreće kasnije i može ponovo poređati ciljeve. U `context-relay` to se dešava samo kada klijent pošalje `prompt_cache_key`, na najvišem nivou ili u `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Odvojeno, ako je `evalRouting` omogućen, prihvatljivi rezultati nedavne evaluacije mogu promijeniti redoslijed ciljeva prije nego što se pokrene filter kompatibilnosti.
 
@@ -415,7 +416,7 @@ Opciono `config.agenticOrchestration.contextCompaction` primjenjuje poseban pror
 }
 ```
 
-Ovo su serijalizirani budžeti JSON znakova koje bira operater, a ne kontekstni prozori tokena ili zajamčena ograničenja uzvodne struje. Tačan model IDs nadjačava zadani. Iznad praga, sabijanje uklanja identične definicije alata, obrezuje dokaze prevelikog alata sa sažetkom i uklanja stare kompletne grupe istorije prema ciljnom omjeru. Zadržava system/developer instrukcije, posljednji korisnički zahtjev, posljednju rundu alata uključujući paralelni calls/results i Gemini vodeću instrukciju rutiranja. Instrukcije najvišeg nivoa i postavke alata su sačuvane. Oznaka propusta bilježi uklonjenu historiju; ovo je determinističko skraćivanje, a ne semantički sažetak. Ako zakačeni kontekst i dalje premašuje budžet, zahtjev vraća 413 prije kontaktiranja modela. Kada je sabijanje onemogućeno ili ispod praga, zahtjev prolazi kroz nepromijenjen.
+Ovo su serijalizirani budžeti JSON znakova koje bira operater, a ne kontekstni prozori tokena ili zajamčena ograničenja uzvodne struje. Tačan model IDs nadjačava zadani. Iznad praga, sabijanje uklanja identične definicije alata, obrezuje dokaze prevelikog alata sa sažetkom i uklanja stare kompletne grupe istorije prema ciljnom omjeru. Zadržava system/developer instrukcije, posljednji korisnički zahtjev, posljednju rundu alata uključujući paralelni calls/results i Gemini vodeću instrukciju rutiranja. Instrukcije najvišeg nivoa i postavke alata su sačuvane. Oznaka propusta bilježi uklonjenu historiju; ovo je determinističko skraćivanje, a ne semantički sažetak. Ako zakačeni kontekst i dalje premašuje budžet, zahtjev vraća 413 prije kontaktiranja modela. Kada je zbijanje onemogućeno ili ispod praga, zahtjev prolazi kroz nepromijenjen.
 
 Na nastavkama rezultata alata, OmniRoute također zaustavlja izvršenje kada dvije uzastopne završene runde ponavljaju iste pozive alata sa nepromijenjenim rezultatima, ili kada svaki eksplicitno označen rezultat u dvije uzastopne runde nije uspio. Promijenjeni rezultati dozvoljavaju ponovljene pozive (na primjer, anketiranje). Zaštitnik se resetuje na novi zahtev korisnika, grupiše paralelne pozive u jednu rundu i podržava Anthropic, dovršavanja razgovora, odgovore i Gemini istorije. Planer prima razlog i posjeduje konačni odgovor čak i ako zatraži još jednu rundu alata.
 
@@ -431,7 +432,7 @@ Dodatni modeli nakon drugog cilja su naređeni izvršiocima rezervnih kopija. Ne
 }
 ```
 
-Izvršilac može emitovati više nezavisnih poziva u jednom odgovoru. Zavisni pozivi se obrađuju u kasnijim zaokretima klijentskih alata i rezultata, pri čemu planer pregleda svaki rezultat. `maxToolRounds` podrazumevano je `8` i prihvata `1`–`32`; kada se postigne, planer mora dati najbolji dostupni konačni odgovor. Odluke internog planera se čuvaju u međuspremniku, dok odabrani odgovor okrenut klijentu čuva originalnu preferenciju striminga.
+Izvršilac može emitovati više nezavisnih poziva u jednom odgovoru. Zavisni pozivi se obrađuju u kasnijim zaokretima alata-rezultata klijenta, pri čemu planer pregleda svaki rezultat. `maxToolRounds` podrazumevano je `8` i prihvata `1`–`32`; kada se postigne, planer mora dati najbolji dostupni konačni odgovor. Odluke internog planera se čuvaju u međuspremniku, dok odabrani odgovor okrenut klijentu čuva originalnu preferenciju striminga.
 
 ### `round-robin` sticky batch i proširenje naloga
 
@@ -470,7 +471,7 @@ Prema zadanim postavkama, kombinacija urezuje cilj za striming u trenutku kada n
 Gornji zastoj se bavi rezom tokom rasuđivanja. Rez nakon što je dio odgovora stigao do klijenta je drugačiji slučaj: kombinacija ga može nastaviti na sljedećoj meti.
 
 - Potrebna mu je zastavica funkcije `COMBO_STREAM_CHECKPOINT_ENABLED` (podrazumevano** off** ), `resumeStreamFromCheckpoint: true` u kombinacijama** vlastiti** config i neprazan `reasoningCheckpointProviders`; samo kasniji cilj navedenog provajdera može preuzeti. Ne treba `retainReasoningBeforeAnswer`.
-- Opseg je isti kao i zadržavanje (striming, dovršavanje ćaskanja sa jednim izborom, istorija otvorenog teksta, bez vezanih sesija ili zakačenog modela, sekvencijalno slanje).
+- Opseg je isti kao i zadržavanje (striming, dovršavanje ćaskanja sa jednim izborom, istorija otvorenog teksta, bez vezane sesije ili zakačenog modela, sekvencijalno slanje).
 - Jedna zamjena po rezu, dozvoljena normalnim vratima, koristeći jedan utor `maxGlobalAttempts`. Mora odjeknuti tačno sidro iz dostavljenog teksta; klijent tada prima samo ono što slijedi. Bez odgovarajućeg sidra, ili u slučaju bilo kakvog kvara, klijent zadržava svoj prefiks i dobiva originalni kvar.
 
 Detalji, ograničenja i prednost nad nastavkom istog cilja: [`REASONING_REPLAY.md`](REASONING_REPLAY.md#resuming-a-cut-stream-at-the-next-target-opt-in).

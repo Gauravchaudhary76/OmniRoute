@@ -768,7 +768,7 @@ Tieto kľúče idú do `providerSpecificData` pripojenia (napríklad cez `PUT /a
 
 - `toolNameMaxLength` (celé číslo, 1–1024) — pre pripojenia kompatibilné s formátom chatu OpenAI, ktorých brána odmieta dlhé názvy nástrojov. Dlhšie mená sa odošlú ako krátke aliasy a obnovia sa v odpovedi. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go a Muse Code už aliasy majú viac ako 64 znakov bez nastavenia. Hodnota pripojenia nahrádza predvolenú hodnotu Azure OpenAI / Azure AI Foundry (pripojenie Azure za prísnejšou bránou) a nastavuje limit pre vlastný kompatibilný uzol; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go a Muse Code si zachovávajú svoj limit registra a ignorujú ho.
 - `quotaEndpoint` — koncový bod quota/credits brány, prečítajte si pás kvóty dashboardu a smerovanie s ohľadom na kvóty. Funguje na pripojeniach kompatibilných s OpenAI aj Anthropic; plný tvar je zdokumentovaný v `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: nastavte ho na `"openai-format"` ak chcete, aby klientske značky `cache_control` zostali v požiadavkách vo formáte OpenAI pre upstreamy, ktoré ich akceptujú, ako napríklad proxy kompatibilné LiteLLM alebo Anthropic. Štandardne je vypnutá. Pripojenia kompatibilné s OpenAI to majú aj na palubnej doske, ako** Kontrola vyrovnávacej pamäte** v dialógových oknách Pridať a Upraviť pripojenie. Táto možnosť sama o sebe nestačí. s** Kontrola vyrovnávacej pamäte klienta** v automatickom režime (predvolené nastavenie) sa značky uchovávajú iba pre požiadavky kódu Claude a iba vtedy, keď pripojenie nastaví aj `cache.supportsPromptCaching` na `true`, ako v príklade nižšie. Ak ich chcete zachovať pre každého klienta, vyberte si** Vždy zachovať** namiesto toho. `PUT` nahradí celý objekt `cache`, takže pošlite oba kľúče.
+- `cache.cacheControlPassthrough`: nastavte ho na `"openai-format"` ak chcete, aby klientske značky `cache_control` zostali v požiadavkách vo formáte OpenAI pre upstreamy, ktoré ich akceptujú, ako napríklad proxy kompatibilné LiteLLM alebo Anthropic. Štandardne je vypnutá. Pripojenia kompatibilné s OpenAI to majú aj na palubnej doske, ako** Kontrola vyrovnávacej pamäte** v dialógových oknách Pridať a Upraviť pripojenie. Táto možnosť sama o sebe nestačí. s** Kontrola vyrovnávacej pamäte klienta** v automatickom režime (predvolené nastavenie) sa značky uchovávajú iba pre požiadavky kódu Claude a iba vtedy, keď pripojenie nastaví aj `cache.supportsPromptCaching` na `true`, ako v príklade nižšie. Ak ich chcete zachovať pre každého klienta, nechajte priechod zapnutý a nastavte ho** Kontrola vyrovnávacej pamäte klienta** do** Vždy zachovať** . `PUT` nahradí celý objekt `cache`, takže pošlite oba kľúče.
 
 ```json
 {
@@ -904,7 +904,7 @@ Konfigurovať cez** Dashboard → Nastavenia → Smerovanie** . Prístrojová do
 | **P2C (Sila dvoch možností)** | Vyberie 2 náhodné účty a cesty k zdravšiemu — vyrovnáva záťaž s uvedomením si zdravia                |
 | **Náhodný**                   | Náhodne vyberie účet pre každú požiadavku pomocou Fisher-Yates shuffle                               |
 | **Najmenej používané**        | Smeruje na účet s najstaršou časovou pečiatkou `lastUsedAt`, čím sa návštevnosť rozdeľuje rovnomerne |
-| **Optimalizované náklady**    | Smeruje na účet s najnižšou prioritou, pričom sa optimalizuje pre poskytovateľov s najnižšou cenou   |
+| **Optimalizované náklady**    | Smeruje na účet s najnižšou prioritou, optimalizuje sa pre poskytovateľov s najnižšou cenou          |
 
 **Pokročilé kombinované a automatické stratégie** (konfigurovateľné pre kombináciu alebo cez predpony `auto/*` — pozri [AUTO-COMBO.md](../routing/AUTO-COMBO.md) ):
 
@@ -1102,7 +1102,7 @@ Stránka nastavení je usporiadaná do** 7 kariet** pre jednoduchú navigáciu:
 | **Odolnosť**   | Front žiadostí, ochladenie pripojenia, konfigurácia prerušovača poskytovateľa a správanie pri čakaní na ochladenie                                                                                       |
 | **Pokročilé**  | Globálna konfigurácia servera proxy (HTTP/SOCKS5), prepíše server proxy podľa jednotlivých poskytovateľov                                                                                                |
 
-Všeobecné už neduplikuje protokolovanie a poznámky vo vyrovnávacej pamäti iba na čítanie. Nastavenia uchovávania a optimalizácie databázy sú zachované prostredníctvom `/api/settings/database`; manuálne vymazanie vyrovnávacej pamäte používa `DELETE /api/cache`. Obmedzenia riadkov protokolu požiadaviek a proxy sú riadené `CALL_LOGS_TABLE_MAX_ROWS` a `PROXY_LOGS_TABLE_MAX_ROWS`.
+Všeobecné už neduplikuje protokolovanie a poznámky vo vyrovnávacej pamäti iba na čítanie. Nastavenia uchovávania a optimalizácie databázy sú zachované prostredníctvom `/api/settings/database`; manuálne čistenie vyrovnávacej pamäte používa `DELETE /api/cache`. Obmedzenia riadkov protokolu požiadaviek a proxy sú riadené `CALL_LOGS_TABLE_MAX_ROWS` a `PROXY_LOGS_TABLE_MAX_ROWS`.
 
 ---
 
@@ -1209,7 +1209,7 @@ Prístup cez** Dashboard → Health** . Prehľad stavu systému v reálnom čase
 | **Zdravie poskytovateľa**       | Stav prevádzky ističa globálneho poskytovateľa                               |
 | **Obmedzenia sadzieb**          | Ochladenia aktívneho pripojenia na účet so zostávajúcim časom                |
 | **Aktívne blokovania**          | Aktívne uzamknutia v rozsahu modelu a dočasné vylúčenia                      |
-| **Vyrovnávacia pamäť podpisov** | Štatistiky vyrovnávacej pamäte deduplikácie (aktívne kľúče, počet prístupov) |
+| **Vyrovnávacia pamäť podpisov** | Štatistiky vyrovnávacej pamäte deduplikácie (aktívne kľúče, miera prístupov) |
 | **Latencia telemetria**         | agregácia latencie p50/p95/p99 na poskytovateľa                              |
 
 **Tip pre profesionálov:** Stránka Zdravie sa automaticky obnovuje každých 10 sekúnd. Pomocou karty ističa identifikujte, ktorí poskytovatelia majú problémy.

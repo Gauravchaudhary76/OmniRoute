@@ -169,15 +169,15 @@ Module `usageAnalytics.ts` ṣe iṣiro awọn ẹrọ ailorukọ dasibodu lati 
 
 Fun eyikeyi sakani ọjọ, Layer atupale ṣe iṣiro:
 
-| Ailorukọ                     | Apejuwe                                                        |
-| ---------------------------- | -------------------------------------------------------------- |
-| **Awọn kaadi akopọ**         | Lapapọ awọn ibeere, lapapọ iye owo, lapapọ àmi, aseyori oṣuwọn |
-| **Apẹrẹ aṣa ojoojumọ**       | Iye owo awọn ami + fun ọjọ kan, tolera nipasẹ awoṣe            |
-| **Map ooru aṣayan iṣẹ-ṣiṣe** | Wakati-ti-ọjọ × akoj ọjọ-ti-ọsẹ, awọ = ìbéèrè kika             |
-| **Awoṣe didenukole**         | Paii chart ti iye owo nipa awoṣe                               |
-| **Iyatọ ti olupese**         | Bar chart ti awọn ibeere nipasẹ olupese                        |
-| **Awọn bọtini API oke**      | Tabili ti oke 10 bọtini nipa iye owo                           |
-| **Aṣiṣe onínọmbà**           | Oṣuwọn aṣiṣe lori akoko, awọn kilasi aṣiṣe oke                 |
+| Ailorukọ                | Apejuwe                                                        |
+| ----------------------- | -------------------------------------------------------------- |
+| **Awọn kaadi akopọ**    | Lapapọ awọn ibeere, lapapọ iye owo, lapapọ àmi, aseyori oṣuwọn |
+| **Apẹrẹ aṣa ojoojumọ**  | Iye owo awọn ami + fun ọjọ kan, tolera nipasẹ awoṣe            |
+| **Mapu igbona iṣẹ**     | Wakati-ti-ọjọ × akoj ọjọ-ti-ọsẹ, awọ = ìbéèrè kika             |
+| **Awoṣe didenukole**    | Paii chart ti iye owo nipa awoṣe                               |
+| **Iyatọ ti olupese**    | Bar chart ti awọn ibeere nipasẹ olupese                        |
+| **Awọn bọtini API oke** | Tabili ti oke 10 bọtini nipa iye owo                           |
+| **Aṣiṣe onínọmbà**      | Oṣuwọn aṣiṣe lori akoko, awọn kilasi aṣiṣe oke                 |
 
 ### Wiwọle ti eto
 
@@ -356,10 +356,10 @@ Wiwọle data lilo nipasẹ dasibodu tabi awọn irinṣẹ MCP, kii ṣe awọn
 
 Awọn irinṣẹ MCP meji ṣe afihan data lilo si awọn aṣoju (wo `open-sse/mcp-server/tools/`):
 
-| Irinṣẹ                  | Apejuwe                                        |
-| ----------------------- | ---------------------------------------------- |
-| `omniroute_cost_report` | Ṣe agbekalẹ ijabọ idiyele-bọtini fun akoko kan |
-| `omniroute_check_quota` | Pada ipo ipin lọwọlọwọ pada fun bọtini API     |
+| Irinṣẹ                  | Apejuwe                                       |
+| ----------------------- | --------------------------------------------- |
+| `omniroute_cost_report` | Ṣe ipilẹṣẹ ijabọ idiyele-bọtini fun akoko kan |
+| `omniroute_check_quota` | Pada ipo ipin lọwọlọwọ pada fun bọtini API    |
 
 Ipe aṣoju apẹẹrẹ:
 
@@ -382,7 +382,7 @@ Idaduro itan lilo jẹ tunto nipasẹ Awọn Eto aaye data ni UI tabi nipasẹ `
 
 Nipa aiyipada, itan lilo wa ni idaduro fun** 90 ọjọ** .
 
-Awọn aworan ifaworanhan ipin olupese jẹ gbigba lọtọ, pẹlu gige ti a ṣe sinu rẹ ti awọn ọjọ 90. Iye ti o fipamọ ni rọpo rẹ:** Awọn ifaworanhan Quota (awọn ọjọ)** ninu awọn Eto aaye data gba 1 si 365, ati `retention.quotaSnapshots` ninu API gba 1 si 3650. Eyikeyi fifipamọ lori oju-iwe dasibodu yẹn tun tọju iye ti o han ni aaye naa.
+Awọn aworan ifaworanhan ipin ti olupese jẹ gbigba lọtọ, pẹlu gige ti a ṣe sinu rẹ ti awọn ọjọ 90. Iye ti o fipamọ ni rọpo rẹ:** Awọn ifaworanhan Quota (awọn ọjọ)** ni Database Eto gba 1 to 365, ati `retention.quotaSnapshots` ni API gba 1 to 3650. Fifipamọ awọn Database Eto ni dasibodu tun tọjú iye han ni wipe oko.
 
 ### Nu kuro
 
@@ -435,7 +435,7 @@ const response = await openai.chat({
 
 ### 3. Lo funmorawon
 
-RTK + Caveman funmorawon fipamọ** 15-95% lori awọn akoko ọpa-eru** :
+RTK + Caveman funmorawon fipamọ** 15-95% lori awọn akoko irinṣẹ-eru** :
 
 ```ts
 const config = {

@@ -761,7 +761,7 @@ Téann na heochracha seo isteach i `providerSpecificData` naisc (mar shampla tr�
 
 - `toolNameMaxLength` (slánuimhir, 1–1024) — le haghaidh naisc atá comhoiriúnach le formáid comhrá OpenAI a ndiúltaíonn a ngeata ainmneacha uirlisí fada. Seoltar ainmneacha níos faide mar ailiasanna gearra agus cuirtear ar ais iad sa fhreagra. OpenAI, Azure OpenAI, Teilgcheárta Azure AI, Mistral, NVIDIA, OpenCode Zen/Go agus Cód Muse cheana féin ainmneacha níos mó ná 64 carachtair gan aon socrú. Cuirtear luach nasc in ionad an réamhshocraithe Azure OpenAI / Azure AI Teilgcheárta (nasc Azure taobh thiar de gheata níos déine) agus socraíonn sé an teorainn le haghaidh nód comhoiriúnach saincheaptha; Coinníonn OpenAI, Mistral, NVIDIA, OpenCode Zen/Go agus Cód Muse a dteorainn clárlainne agus déan neamhaird de.
 - `quotaEndpoint` — críochphointe quota/credits an gheata, léigh le haghaidh stiall cuóta an deais agus ródú feasach ar chuóta. Oibreacha ar naisc atá comhoiriúnach le OpenAI agus Antraipeach; tá an cruth iomlán doiciméadaithe i `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: socraigh go `"openai-format"` é chun marcóirí `cache_control` cliant a choinneáil in iarratais i bhformáid OpenAI, le haghaidh seoltaí in aghaidh srutha a ghlacann leo amhail seachvótálaithe LiteLLM nó Antraipeacha-comhoiriúnach. Tá sé múchta de réir réamhshocraithe. Tá naisc atá comhoiriúnach le OpenAI ar an deais freisin, mar** Pasfhocal rialaithe taisce** sa Cuir agus Cuir in Eagar dialóga nasc. Ní leor an rogha sin ina aonar. Le** Rialú Taisce Cliant** ar uathoibríoch (an réamhshocraithe), marcóirí a choinneáil ach amháin le haghaidh iarratais Cód Claude, agus ach amháin nuair a leagann an nasc freisin `cache.supportsPromptCaching` go `true`, mar atá sa sampla thíos. Chun iad a choinneáil do gach cliant, roghnaigh** Caomhnaigh i gcónaí** ina ionad. Tagann `PUT` in ionad an réad `cache` iomlán, mar sin seol an dá eochair.
+- `cache.cacheControlPassthrough`: socraigh go `"openai-format"` é chun marcóirí `cache_control` cliant a choinneáil in iarratais i bhformáid OpenAI, le haghaidh seoltaí in aghaidh srutha a ghlacann leo amhail seachvótálaithe LiteLLM nó Antraipeacha-comhoiriúnach. Tá sé múchta de réir réamhshocraithe. Tá naisc atá comhoiriúnach le OpenAI ar an deais freisin, mar** Pasfhocal rialaithe taisce** sa Cuir agus Cuir in Eagar dialóga nasc. Ní leor an rogha sin ina aonar. Le** Rialú Taisce Cliant** ar uathoibríoch (an réamhshocraithe), marcóirí a choinneáil ach amháin le haghaidh iarratais Cód Claude, agus ach amháin nuair a leagann an nasc freisin `cache.supportsPromptCaching` go `true`, mar atá sa sampla thíos. Chun iad a choinneáil do gach cliant, fág an pasfhocal ar aghaidh agus socraigh** Rialú Taisce Cliant** chuig** Caomhnaigh i gcónaí** . Tagann `PUT` in ionad an réad `cache` iomlán, mar sin seol an dá eochair.
 
 ```json
 {
@@ -867,7 +867,7 @@ Samhlacha tuairisceáin grúpáilte de réir soláthraí le cineálacha (`chat`,
 
 ### Clós Súgartha Aistritheoir
 
-Rochtain trí** Aistritheoir → Deasc** . Dífhabhtaigh agus léirshamhlú conas a aistríonn OmniRoute iarratais API idir soláthraithe.
+Rochtain trí** Painéal → nIonstraimí** . Dífhabhtaigh agus léirshamhlú conas a aistríonn OmniRoute iarratais API idir soláthraithe.
 
 | Mód                 | Cuspóir                                                                                                        |
 | ------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -1083,7 +1083,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 ### Painéal na Socruithe
 
-Eagraítear leathanach na socruithe isteach** 7 cluaisín** le haghaidh nascleanúint éasca:
+Eagraítear leathanach na socruithe isteach** 7 cluaisín** le haghaidh loingseoireachta éasca:
 
 | Cluaisín          | Clár ábhair                                                                                                                                                                                     |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1091,11 +1091,11 @@ Eagraítear leathanach na socruithe isteach** 7 cluaisín** le haghaidh nasclean
 | **Dealramh**      | Rialuithe téama (light/dark/system), infheictheacht an bharra taoibh, scoránaigh painéil le haghaidh cártaí tolláin Cloudflare/Tailscale/ngrok                                                  |
 | **AI**            | Buiséad machnaimh (pas tríd / auto-stiall / saincheaptha / oiriúnaitheach — féach [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), leid córais dhomhanda, stats taisce pras                        |
 | **Slándáil**      | socruithe Login/Password, Rialú Rochtana IP, API auth le haghaidh `/models`, Blocáil Soláthraí, garda pras-instealladh                                                                          |
-| **Ródú**          | Straitéis ródaithe dhomhanda (Líon an Chéad Bhabhta / Babhta Robin / P2C / Randamach / Is Lú Úsáidte / Optamaithe Costas), ailiasanna samhail saoróg, slabhraí cúl-ais, mainneachtainí teaglama |
+| **Ródú**          | Straitéis ródaithe dhomhanda (Líon An Chéad Bhabhta / Babhta Robin / P2C / Randamach / Is Lú Úsáidte / Optamaithe Costas), ailiasanna samhail saoróg, slabhraí cúl-ais, mainneachtainí teaglama |
 | **Athléimneacht** | Iarratas scuaine, fuarú nasc, cumraíocht an soláthróir breaker, agus fanacht-le-fuarú iompar                                                                                                    |
 | **Casta**         | Sáraíonn cumraíocht seachfhreastalaí dhomhanda (HTTP/SOCKS5), seachfhreastalaí in aghaidh an tsoláthraí                                                                                         |
 
-Ní dhúblaíonn Ginearálta logáil inléite amháin agus nótaí taisce a thuilleadh. Leantar le socruithe coinneála agus barrfheabhsú bunachar sonraí trí `/api/settings/database`; Úsáideann imréitigh taisce láimhe `DELETE /api/cache`. Is iad `CALL_LOGS_TABLE_MAX_ROWS` agus `PROXY_LOGS_TABLE_MAX_ROWS` a rialaíonn caipíní ró loga iarratais agus seachfhreastalaí.
+Ní dhúblaíonn Ginearálta logáil inléite amháin agus nótaí taisce a thuilleadh. Leantar le socruithe coinneála bunachar sonraí agus barrfheabhsú trí `/api/settings/database`; Úsáideann imréitigh taisce láimhe `DELETE /api/cache`. Is iad `CALL_LOGS_TABLE_MAX_ROWS` agus `PROXY_LOGS_TABLE_MAX_ROWS` a rialaíonn caipíní ró loga iarratais agus seachfhreastalaí.
 
 ---
 

@@ -738,11 +738,11 @@ Merknader:
 
 For å sende en innebygd**Anthropic** API-nøkkeltilkobling gjennom en gateway, rediger tilkoblingen, velg** Avansert: overstyr base URL** , og skriv inn gatewayens komplette Messages-endepunkt, for eksempel `https://gateway.example/v1/messages?deployment=blue`. OmniRoute bruker den URL for forespørsler og for tilkoblingskontrollen. Den legger til `beta=true` bare når spørringen ikke har noen `beta` parameter og lar resten av spørringen stå som skrevet, slik at en signert URL fortsetter å fungere. En URL som ikke analyserer, eller som ikke er `http` eller `https`, mislykkes forespørselen i stedet for å falle tilbake til `api.anthropic.com`.
 
-Endepunktet gjelder kun for API nøkler. Et Claude OAuth token (`sk-ant-oat…`) på denne forbindelsen beholder Anthropic eget endepunkt. Oppsettstokener hører hjemme hos Claude -kodeleverandøren, se [Claude -kode med et `claude setup-token` token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+Endepunktet gjelder kun for API nøkler. Et Claude OAuth token (`sk-ant-oat…`) på denne forbindelsen beholder Anthropic eget endepunkt. Oppsett-tokens hører hjemme hos Claude -kodeleverandøren, se [Claude -kode med et `claude setup-token` -token](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
 
 ### Tilpassede OpenAI-kompatible leverandører
 
-Enhver gateway som snakker OpenAI API (en selvdrevet proxy, vLLM, en tredjeparts aggregator) kan legges til som sin egen leverandørnode:
+Enhver gateway som snakker OpenAI API (en selvvertstjent proxy, vLLM, en tredjeparts aggregator) kan legges til som sin egen leverandørnode:
 
 1. **Leverandører → Legg til OpenAI kompatibel** .
 2. **Navn** : en visningsetikett for noden.
@@ -769,7 +769,7 @@ Disse tastene går i en tilkoblings `providerSpecificData` (for eksempel via `PU
 
 - `toolNameMaxLength` (heltall, 1–1024) — for OpenAI chat-format-kompatible tilkoblinger hvis gateway avviser lange verktøynavn. Lengre navn sendes som korte aliaser og gjenopprettes i svaret. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go og Muse Code aliaser allerede over 64 tegn uten innstillinger. En tilkoblingsverdi erstatter Azure OpenAI / Azure AI Foundry-standarden (en Azure-tilkobling bak en strengere gateway) og setter grensen for en tilpasset kompatibel node; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go og Muse Code beholder sin registergrense og ignorerer den.
 - `quotaEndpoint` — gatewayens quota/credits endepunkt, les for dashboard-kvotestripen og kvotebevisst ruting. Fungerer på både OpenAI- og Anthropic-kompatible tilkoblinger; den fullstendige formen er dokumentert i `open-sse/services/usage/openaiCompatible.ts`.
-- `cache.cacheControlPassthrough`: sett den til `"openai-format"` for å beholde klientens `cache_control` markører i OpenAI-formatforespørsler, for oppstrøms som aksepterer dem, for eksempel LiteLLM eller Anthropic-kompatible proxyer. Den er av som standard. OpenAI-kompatible tilkoblinger har det også i dashbordet, som** Gjennomføring av bufferkontroll** i dialogboksene Legg til og Rediger tilkobling. Det alternativet er ikke nok alene. Med** Klientbufferkontroll** på automatisk (standard) beholdes markører kun for Claude -kodeforespørsler, og bare når tilkoblingen også setter `cache.supportsPromptCaching` til `true`, som i eksemplet nedenfor. For å beholde dem for hver klient, velg** Bevar alltid** i stedet. `PUT` erstatter hele `cache` objektet, så send begge nøklene.
+- `cache.cacheControlPassthrough`: sett den til `"openai-format"` for å beholde klientens `cache_control` markører i OpenAI-formatforespørsler, for oppstrøms som aksepterer dem, for eksempel LiteLLM eller Anthropic-kompatible proxyer. Den er av som standard. OpenAI-kompatible tilkoblinger har det også i dashbordet, som** Gjennomføring av bufferkontroll** i dialogboksene Legg til og Rediger tilkobling. Det alternativet er ikke nok alene. Med** Klientbufferkontroll** på automatisk (standard) beholdes markører kun for Claude -kodeforespørsler, og bare når tilkoblingen også setter `cache.supportsPromptCaching` til `true`, som i eksemplet nedenfor. For å beholde dem for hver klient, la passthrough-en være på og sett** Klientbufferkontroll** til** Bevar alltid** . `PUT` erstatter hele `cache` objektet, så send begge nøklene.
 
 ```json
 {
@@ -1032,7 +1032,7 @@ OmniRoute implementerer motstandskraft på leverandørnivå med fem komponenter:
 
 2. **Tilkobling Nedkjøling** — Per-auth-type konfigurasjon for en enkelt tilkobling etter feil som kan prøves på nytt:
    - **Base Nedkjøling** — Standard nedkjølingsvindu for oppstrømsfeil som kan prøves på nytt
-   - **Bruk oppstrøms prøvetips** — respekterer autoritative `Retry-After` eller tilbakestill hint når det er gitt
+   - **Bruk oppstrøms prøvetips** — respekterer autoritative `Retry-After` eller tilbakestill hint når gitt
    - **Max Backoff Steps** — Maksimalt eksponentielt backoff-nivå for gjentatte feil
 3. **Leverandørs strømbryter** — Sporer ende-til-ende-leverandørfeil, merker en leverandør som er degradert ved den konfigurerte advarselsterskelen, og åpner bryteren når den konfigurerte feilterskelen er nådd:
    - **Degraderingsterskel** — Konsekutive leverandørfeil før du går inn i `DEGRADED`
@@ -1051,7 +1051,7 @@ OmniRoute implementerer motstandskraft på leverandørnivå med fem komponenter:
 
 5. **Rate Limit Auto-deteksjon** — Når oppstrømsleverandører returnerer eksplisitte ventevinduer, overstyrer disse hintene nedkjølingen av lokal tilkobling når innstillingen er aktivert.
 
-**Pro tips:** Bruk** Helse** side for å inspisere og tilbakestille live-leverandørbrytere etter et strømbrudd. Resilience-siden endrer kun konfigurasjon.
+**Pro tips:** Bruk** Helse** side for å inspisere og tilbakestille live leverandørbrytere etter et strømbrudd. Resilience-siden endrer kun konfigurasjon.
 
 ---
 
@@ -1095,12 +1095,12 @@ Innstillingssiden er organisert i** 7 faner** for enkel navigering:
 
 | Tab           | Innhold                                                                                                                                                        |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **General**   | Systemlagringsverktøy, standard oppførsel, synlighet for endepunkttunnel                                                                                       |
+| **General**   | Systemlagringsverktøy, standard oppførsel, Synlighet for endepunkttunnel                                                                                       |
 | **Utseende**  | Temakontroller (light/dark/system), sidefeltsynlighet, panelbrytere for Cloudflare/Tailscale/ngrok -tunnelkort                                                 |
 | **AI**        | Tenkebudsjett (passthrough / auto-strip / tilpasset / adaptiv — se [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), global systemmelding, prompt cache-statistikk |
 | **Sikkerhet** | Login/Password innstillinger, IP tilgangskontroll, API auth for `/models`, leverandørblokkering, prompt-injeksjonsvakt                                         |
 | **Ruting**    | Global rutingstrategi (Fill First / Round Robin / P2C / Random / Minst brukt / Cost Optimized), jokertegnmodellaliaser, reservekjeder, kombinasjonsstandarder  |
-| **Spenst**    | Forespørselskø, tilkoblingsnedkjøling, leverandørbryterkonfigurasjon og vent-på-nedkjølingsatferd                                                              |
+| **Spenst**    | Forespørselskø, tilkoblingsnedkjøling, konfigurasjon for leverandørbryter og oppførsel for vente-på-nedkjøling                                                 |
 | **Avansert**  | Global proxy-konfigurasjon (HTTP/SOCKS5), proxy-overstyringer per leverandør                                                                                   |
 
 Generelt dupliserer ikke lenger skrivebeskyttet logging og cache-notater. Databaseoppbevaring og optimaliseringsinnstillinger opprettholdes gjennom `/api/settings/database`; manuell cache-tømming bruker `DELETE /api/cache`. Requests for forespørsel og proxy-logger kontrolleres av `CALL_LOGS_TABLE_MAX_ROWS` og `PROXY_LOGS_TABLE_MAX_ROWS`.
@@ -1207,7 +1207,7 @@ Tilgang via** Dashboard → Health** . Sanntids systemhelseoversikt med 6 kort:
 | Kort                  | Hva den viser                                                  |
 | --------------------- | -------------------------------------------------------------- |
 | **Systemstatus**      | Oppetid, versjon, minnebruk, datakatalog                       |
-| **Leverandørhelse**   | Global leverandørs strømbryter kjøretidstilstand               |
+| **Leverandørhelse**   | Global leverandør strømbryter kjøretidstilstand                |
 | **Satsgrenser**       | Aktive tilkoblingsnedkjølinger per konto med gjenværende tid   |
 | **Aktive lockouter**  | Aktive lockouter med modellomfang og midlertidige utelukkelser |
 | **Signaturbuffer**    | Dedupliseringsbufferstatistikk (aktive nøkler, trefffrekvens)  |

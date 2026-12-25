@@ -310,14 +310,15 @@ Opcja zmienia jedynie kolejność. Nigdy nie podnosi `max_tokens` klienta, więc
 - Żądanie w formacie OpenAI trafia do obiektu docelowego w formacie Claude z budżetem na myślenie numeryczne. Tłumacz dodaje ten budżet do `max_tokens` aż do pułapu celu (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` jest ustawione powyżej żądanej wartości. OmniRoute następnie podnosi `max_tokens` na tę podłogę, aż do sufitu celu.
 
-Zmiany ograniczają cztery rzeczy:
+Pięć rzeczy ogranicza zmianę:
 
 - Cel ustawiony na awans tylko w przypadku wyczerpania limitu pozostaje na swoim miejscu i żaden późniejszy cel nie może go wyprzedzić.
 - W kombinacji `weighted` cel, którego krok ma wagę `0` nigdy nie porusza się do przodu. Pozostaje rozwiązaniem awaryjnym.
 - Cel z nieznanym oknem kontekstowym nigdy nie przechodzi obok okna, o którym wiadomo, że pasuje.
+- Żaden cel nie przemieszcza się z jednej grupy kontekstowej do drugiej. Kiedy szacuje się, że żądanie przekracza znany limit kontekstu celu, pasujące cele z przechowywanym zastąpieniem kontekstu tworzą grupę, która wyprzedza obiekty korzystające wyłącznie z katalogu, nawet jeśli nie ma już miejsca na dane wyjściowe. `priority` i `auto` dzielą grupy tylko wtedy, gdy oszacowanie przekracza ręczne nadpisanie kontekstu, ale nie więcej niż pięciokrotność (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` utrzymuje zapisaną kolejność.
 
-Opcja nie ma wpływu na kombinacje `round-robin`, `jev`, `fusion` i `pipeline`. Nie zmienia także kolejności wpisów kombinacji, która uruchamia zagnieżdżoną kombinację z `nestedComboMode: "execute"`; zagnieżdżona kombinacja ma własne ustawienia. W strategiach takich jak `cost-optimized`, `least-used` i `random` powinowactwo pamięci podręcznej podpowiedzi działa później i może ponownie zmienić kolejność celów.
+Opcja nie ma wpływu na kombinacje `round-robin`, `jev`, `fusion` i `pipeline`. Nie zmienia także kolejności wpisów kombinacji, która uruchamia zagnieżdżoną kombinację z `nestedComboMode: "execute"`; zagnieżdżona kombinacja ma własne ustawienia. W strategiach takich jak `cost-optimized`, `least-used` i `random` powinowactwo pamięci podręcznej podpowiedzi działa później i może ponownie zmienić kolejność celów. W `context-relay` dzieje się to tylko wtedy, gdy klient wysyła `prompt_cache_key`, na najwyższym poziomie lub w `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Oddzielnie, jeśli włączona jest funkcja `evalRouting`, odpowiednie wyniki ostatniej oceny mogą zmienić kolejność elementów docelowych przed uruchomieniem filtra zgodności.
 
@@ -354,7 +355,7 @@ Są to serializowane budżety znaków JSON wybrane przez operatora, a nie okna k
 
 W przypadku kontynuacji wyników narzędzia, OmniRoute zatrzymuje również wykonywanie, gdy dwie kolejne ukończone rundy powtarzają to samo wywołanie narzędzia z niezmienionymi wynikami lub gdy każdy wyraźnie zaznaczony wynik w dwóch kolejnych rundach zakończył się niepowodzeniem. Zmienione wyniki umożliwiają powtarzanie połączeń (na przykład odpytywanie). Strażnik resetuje się na nowe żądanie użytkownika, grupuje połączenia równoległe w jedną rundę i obsługuje Anthropic, zakończenia czatu, odpowiedzi i historie Gemini. Planista otrzymuje powód i jest właścicielem ostatecznej odpowiedzi, nawet jeśli poprosi o kolejną rundę narzędzi.
 
-Dodatkowe modele po drugim celu są zamawiane jako kopie zapasowe wykonawców. Nieudana odpowiedź HTTP lub wyjątek transportu przechodzi do następnego modułu wykonującego, niosąc tę samą decyzję planisty i natywne narzędzia, ale własny krok tego modułu wykonującego wyświetla monit i rozwiązuje połączenie. Pierwsza pomyślna odpowiedź jest zwracana bez zmian, łącznie z przesyłaniem strumieniowym SSE ; W tym miejscu nie można ponowić próby niepowodzenia po pomyślnym rozpoczęciu transmisji. Jeśli wszystkie moduły wykonujące zawiodą, zwracany jest ostatni błąd. Klient przerywa, przestaje wysyłać.
+Dodatkowe modele po drugim celu są zamawiane jako kopie zapasowe wykonawców. Nieudana odpowiedź HTTP lub wyjątek transportu przechodzi do następnego modułu wykonującego, niosąc tę samą decyzję planisty i natywne narzędzia, ale własny krok tego modułu wykonującego wyświetla monit i rozwiązuje połączenie. Pierwsza pomyślna odpowiedź jest zwracana bez zmian, łącznie z przesyłaniem strumieniowym SSE ; W tym miejscu nie można ponowić próby niepowodzenia po pomyślnym rozpoczęciu transmisji. Jeśli wszystkie moduły wykonujące zawiodą, zwracany jest ostatni błąd. Klient przerywa, zatrzymuje wysyłkę.
 
 ```json
 {

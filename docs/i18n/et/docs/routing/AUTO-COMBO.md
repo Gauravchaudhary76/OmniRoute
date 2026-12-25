@@ -372,35 +372,36 @@ Valik muudab ainult järjekorda. See ei tõsta kunagi kliendi `max_tokens`, seeg
 - OpenAI-vormingus taotlus suunatakse numbrilise mõtlemise eelarvega Claude-vormingus sihtmärgile. Tõlkija lisab selle eelarve `max_tokens` kuni sihtmärgi laeni (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` on seatud nõutavast väärtusest kõrgemale. Seejärel tõstab OmniRoute `max_tokens` sellele korrusele kuni sihtmärgi laeni.
 
-Muutust piirab neli asja:
+Muutust piirab viis asja:
 
 - Eesmärk, mis on seatud ainult kvoodi ammendumise korral, säilitab oma koha ja ükski hilisem sihtmärk ei liigu sellest ette.
-- `weighted` kombos ei liigu sihtmärk, mille sammul on kaal `0` kunagi ette. See jääb tagavaraks.
+- `weighted` kombos ei liigu sihtmärk, mille sammul on kaal `0` kunagi ette. It stays a fallback.
 - Tundmatu kontekstiaknaga sihtmärk ei möödu kunagi sellest, mis teadaolevalt sobib.
+- Ükski sihtmärk ei liigu ühest kontekstirühmast teise. Kui taotlus ületab hinnanguliselt sihtmärgi teadaoleva kontekstipiirangu, moodustavad salvestatud konteksti alistamisega sobitatavad sihtmärgid rühma, mis jääb ainult kataloogi sisaldavatest sihtmärkidest ette, isegi kui väljundruumi pole jäänud. `priority` ja `auto` jagavad rühmad ainult siis, kui hinnang ületab käsitsi konteksti alistamist, kuid mitte rohkem kui viis korda (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` hoiab salvestatud järjekorda.
 
-See valik ei mõjuta kombinatsiooni `round-robin`, `jev`, `fusion` ja `pipeline`. Samuti ei korralda see ümber kombinatsiooni kirjeid, mis käitavad pesastatud kombinatsiooni koos `nestedComboMode: "execute"`; pesastatud kombinatsioon järgib oma seadistust. Selliste strateegiate puhul nagu `cost-optimized`, `least-used` ja `random` käivitub kiire vahemälu afiinsus hiljem ja saab sihtmärke uuesti järjestada.
+See valik ei mõjuta kombinatsiooni `round-robin`, `jev`, `fusion` ja `pipeline`. Samuti ei korralda see ümber kombinatsiooni kirjeid, mis käitavad pesastatud kombinatsiooni koos `nestedComboMode: "execute"`; pesastatud kombinatsioon järgib oma seadistust. Selliste strateegiate puhul nagu `cost-optimized`, `least-used` ja `random` käivitub kiire vahemälu afiinsus hiljem ja saab sihtmärke uuesti järjestada. `context-relay` puhul juhtub see ainult siis, kui klient saadab `prompt_cache_key`, tipptasemel või `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Eraldi, kui `evalRouting` on lubatud, saavad sobilikud hiljutised hindamistulemused sihtmärke enne ühilduvusfiltri käitamist ümber järjestada.
 
 Järjekorra muutmise uurimisel võrrelge tegeliku päringu sihtmärke salvestatud loendiga. Kontrollige eval juhitud marsruutimist ning sihtmärkide kontekstiaknaid ja alistamisi. `Trying model N/M` logi annab asukoha päringu katsejärjekorras, mitte konfigureeritud pesa. Tööriist MCP `omniroute_simulate_route` teatab seadistatud loendist varupuu. See aktsepteerib kulu arvutamiseks tunnusprognoosi, mitte päringu sisu, ega käivita reaalajas päringu ühilduvusfiltrit. Seetõttu võib lühike sond või simulatsioon näidata teistsugust järjestust kui pikk päring.
 
-### `weighted` semantika
+### `weighted` semantics
 
-`weighted` on a** proportsionaalne juhuslik loosimine taotluse kohta** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), mitte ekvalaiser:
+`weighted` is a** proportsionaalne juhuslik loosimine taotluse kohta** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), mitte ekvalaiser:
 
-- Iga taotlus tõmbab** üks** samm tõenäosusega `weight / totalWeight`; ülejäänud sammud järjestatakse selle päringu varuahelana kahaneva kaalu järgi.
-- Samm, mille kaal on `0` (või puudub), on** pole kunagi joonistatud** Kuigi mis tahes muu astme kaal on > 0 — saab seda kasutada ainult tagavarana pärast seda, kui joonistatud samm ebaõnnestub. Ainult siis, kui** kõik** kaalud on 0, kas valik muutub ühtlaseks.
+- Each request draws** üks** samm tõenäosusega `weight / totalWeight`; ülejäänud sammud järjestatakse selle päringu varuahelana kahaneva kaalu järgi.
+- Samm, mille kaal on `0` (või puudub), on** never drawn** Kuigi mis tahes muu astme kaal on > 0 — saab seda kasutada ainult tagavarana pärast seda, kui joonistatud samm ebaõnnestub. Only when** kõik** kaalud on 0, kas valik muutub ühtlaseks.
 - Sammud, mille sihtmärgid ei ole saadaval — pakkuja kaitselüliti `OPEN`, ühenduse jahtumine, mudeli lukustus — eemaldatakse loosimisest enne, kui see juhtub (`open-sse/services/combo/targetResolution.ts`), nii et üks tervislik samm võib ajutiselt võita iga taotluse.
 - `stickyWeightedLimit` (kombineeritud konfiguratsioon, vaikimisi `1` = väljas) kinnitab joonistatud sammu paljude järjestikuste õnnestumiste jaoks enne uuesti joonistamist.
 
 Rangeks pööramiseks kasutage `round-robin`; `weighted` võrdsed kaalud annavad statistilise — mitte range — tasakaalu.
 
-### Agendi torujuhtme režiim
+### Agentic pipeline mode
 
 Vähemalt kahe mudeliga `pipeline` kombo saab valida planner/executor marsruutimise koos `config.agenticOrchestration.enabled`. Esimene sihtmärk omab planeerimist ja lõplikke vastuseid; teine sihtmärk kiirgab kliendipõhiseid tööriistakutseid. OmniRoute tuvastab päringuprotokolli tööriista-tulemuse jätkud, küsib planeerijalt, kas on vaja veel ühte tööriistavooru, ja muudab dünaamiliselt kas täitja või planeerija kliendipoolseks viimaseks sammuks.
 
-Valikuline `config.agenticOrchestration.contextCompaction` rakendab enne iga planeerija või täitja saatmist eraldi kasuliku koormuse eelarvet. Luba see selgesõnaliselt:
+Valikuline `config.agenticOrchestration.contextCompaction` rakendab enne iga planeerija või täitja saatmist eraldi kasuliku koormuse eelarvet. Enable it explicitly:
 
 ```json
 {
